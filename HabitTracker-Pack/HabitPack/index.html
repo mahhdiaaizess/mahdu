@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="متتبع العادات اليومية الشهري الاحترافي مع مزامنة كاملة، خلفيات متحركة، ووضع إخفاء الشاشة Zen">
+<meta name="theme-color" content="#05050a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23111%27/%3E%3Cpath d=%27M24 52l18 18 34-38%27 fill=%27none%27 stroke=%27%238c7cff%27 stroke-width=%2712%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>متتبع العادات الاحترافي — Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    --bg: #05050a;
+    --text: #f8fafc;
+    --text-dim: #94a3b8;
+    --card: rgba(15, 16, 24, 0.78);
+    --card-hover: rgba(22, 24, 36, 0.88);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-hi: rgba(140, 124, 255, 0.45);
+    --accent: #8c7cff;
+    --accent-2: #ff7a59;
+    --mint: #5eead4;
+    --gold: #f5c76b;
+    --done: #34b27b;
+    --danger: #ff6b7a;
+    --input-bg: rgba(255, 255, 255, 0.05);
+    --shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.42);
+    --radius: 22px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --day-col-width: 40px;
+  }
+
+  html, body { height: 100%; margin: 0; scroll-behavior: smooth; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100%;
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  /* ===== الخلفيات المتعددة ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #000000, #130024 35%, #001f29 70%, #1a0013);
+    z-index: -2;
+    transition: opacity 0.4s var(--ease);
+    pointer-events: none;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .bgl {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0.4s;
+    overflow: hidden;
+    contain: strict;
+  }
+  .bgl canvas, .bgl svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  body[data-bg="cosmos"] #bg-canvas { opacity: 1; }
+  body[data-bg="nebula"]::before,
+  body[data-bg="dusk"]::before,
+  body[data-bg="ocean"]::before,
+  body[data-bg="cyber"]::before,
+  body[data-bg="emerald"]::before { opacity: 0; }
+
+  body[data-bg="nebula"] #bg-live { opacity: 1; visibility: visible; }
+  body[data-bg="dusk"] #bg-dusk { opacity: 1; visibility: visible; }
+  body[data-bg="ocean"] #bg-ocean { opacity: 1; visibility: visible; }
+  body[data-bg="cyber"] #bg-cyber { opacity: 1; visibility: visible; }
+  body[data-bg="emerald"] #bg-emerald { opacity: 1; visibility: visible; }
+  body:not([data-bg="cosmos"]) #bg-canvas { opacity: 0; }
+
+  #bg-live { background: radial-gradient(circle at 25% 20%, #0d1646 0%, #050718 55%, #140829 100%); }
+  #bg-dusk .vig { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.38), rgba(0,0,0,.06) 45%, rgba(0,0,0,.28)); }
+  #bg-ocean { background: radial-gradient(circle at 50% 100%, #062b3d, #020c14 70%); }
+  #bg-cyber { background: radial-gradient(circle at 50% 0%, #1c0b33, #07030f 75%); }
+  #bg-emerald { background: linear-gradient(160deg, #021410 0%, #062c24 45%, #04191e 100%); }
+
+  .bg-dimmer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(circle at 50% 30%, transparent 0%, rgba(0,0,0,0.28) 100%);
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  /* ===== وضع إخفاء الشاشة / Zen Mode (5 أفكار مستقلة بدون تنفس) ===== */
+  .zen-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s;
+    visibility: hidden;
+    padding: 20px 16px 28px;
+    text-align: center;
+    overflow-y: auto;
+    background: rgba(3, 5, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    will-change: transform, opacity;
+  }
+  .zen-layer[data-tint="violet"] { background: rgba(18, 10, 38, 0.74); }
+  .zen-layer[data-tint="teal"] { background: rgba(4, 24, 26, 0.74); }
+  .zen-layer[data-tint="amber"] { background: rgba(28, 16, 6, 0.72); }
+  .zen-layer[data-tint="midnight"] { background: rgba(3, 5, 14, 0.74); }
+
+  body.zen-mode { overflow: hidden; }
+  body.zen-mode .wrap,
+  body.zen-mode .bg-dimmer {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+    pointer-events: none;
+    visibility: hidden;
+  }
+  body.zen-mode .zen-layer {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .zen-topbar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .zen-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mint);
+    background: rgba(94, 234, 212, 0.1);
+    border: 1px solid rgba(94, 234, 212, 0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .zen-tints {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(15, 16, 26, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .zen-tint-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .zen-tint-dot:hover { transform: scale(1.2); }
+  .zen-tint-dot.on { border-color: #fff; transform: scale(1.15); }
+
+  .zen-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    max-width: 820px;
+    background: rgba(13, 15, 24, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 7px;
+    border-radius: 18px;
+  }
+  .zen-idea-btn {
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+    padding: 8px 13px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .zen-idea-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+  .zen-idea-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(140, 124, 255, 0.44), rgba(94, 234, 212, 0.24));
+    border-color: rgba(140, 124, 255, 0.58);
+    box-shadow: 0 6px 20px rgba(140, 124, 255, 0.24);
+  }
+
+  .zen-stage {
+    width: 100%;
+    max-width: 680px;
+    min-height: 295px;
+    background: rgba(14, 16, 26, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 26px;
+    padding: 24px 20px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    contain: layout style;
+  }
+
+  .zen-tool {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .zen-tool.active { display: flex; animation: zenFadeIn 0.25s var(--ease) both; }
+  @keyframes zenFadeIn {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /* فكرة 1: البندول الهادئ */
+  .pendulum-arena {
+    width: 100%;
+    max-width: 360px;
+    height: 155px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .pendulum-pivot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--mint); box-shadow: 0 0 14px rgba(94, 234, 212, 0.7);
+    position: relative; z-index: 2;
+  }
+  .pendulum-arm {
+    position: absolute; top: 6px; left: 50%;
+    width: 2px; height: 122px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.55), rgba(140,124,255,0.35));
+    transform-origin: 50% 0%;
+    transform: translateX(-50%) rotate(0deg);
+    will-change: transform;
+  }
+  .pendulum-bob {
+    position: absolute; bottom: -14px; left: 50%;
+    width: 34px; height: 34px; border-radius: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 32% 32%, #ffffff, #8c7cff 60%, #4c3fb8 100%);
+    box-shadow: 0 0 24px rgba(140, 124, 255, 0.6);
+  }
+  .pendulum-track-arc {
+    position: absolute; bottom: 6px; width: 220px; height: 28px;
+    border-bottom: 1px dashed rgba(255,255,255,0.16);
+    border-radius: 0 0 120px 120px; pointer-events: none;
+  }
+
+  /* فكرة 2: تفريغ الذهن */
+  .dump-box { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 10px; text-align: right; }
+  .dump-textarea {
+    width: 100%; min-height: 132px; resize: vertical;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 16px; padding: 14px 16px; color: #fff; font-family: inherit;
+    font-size: 14px; line-height: 1.65; outline: none;
+    transition: border-color 0.2s var(--ease), opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  }
+  .dump-textarea:focus { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.14); }
+  .dump-textarea.releasing { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  .dump-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-dim); }
+
+  /* فكرة 3: مؤقت صامت */
+  .focus-ring-wrap { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; }
+  .focus-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .focus-ring-bg { fill: none; stroke: rgba(255,255,255,0.09); stroke-width: 8; }
+  .focus-ring-fg { fill: none; stroke: url(#focusGrad); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 465; stroke-dashoffset: 0; transition: stroke-dashoffset 0.35s linear; }
+  .focus-digits { position: relative; z-index: 1; font-family: 'IBM Plex Mono', monospace; font-size: 35px; font-weight: 700; color: #fff; direction: ltr; font-variant-numeric: tabular-nums; }
+
+  .preset-row, .action-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chip-toggle {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    color: var(--text-dim); padding: 7px 13px; border-radius: 999px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .chip-toggle.on, .chip-toggle:hover { color: #fff; border-color: var(--accent); background: rgba(140, 124, 255, 0.24); }
+
+  /* فكرة 4: أفق النجوم */
+  .starfield-box {
+    width: 100%; max-width: 560px; height: 178px; border-radius: 20px;
+    background: radial-gradient(circle at 50% 50%, rgba(140, 124, 255, 0.14), rgba(6, 9, 20, 0.86));
+    border: 1px solid rgba(255,255,255,0.14); position: relative; overflow: hidden; touch-action: none;
+  }
+  .starfield-box canvas { width: 100%; height: 100%; display: block; }
+
+  /* فكرة 5: بطاقة خطوة واحدة */
+  .micro-flip-wrap { perspective: 900px; width: 100%; max-width: 520px; }
+  .micro-step-card {
+    background: linear-gradient(135deg, rgba(140,124,255,0.15), rgba(255,122,89,0.10));
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 20px;
+    transition: transform 0.3s var(--ease), opacity 0.25s var(--ease);
+  }
+  .micro-step-card.flipping { transform: rotateY(90deg) scale(0.96); opacity: 0.4; }
+  .micro-step-text { font-size: 17.5px; font-weight: 800; color: #fff; margin: 0 0 8px; line-height: 1.65; }
+  .micro-step-note { font-size: 13px; color: var(--text-dim); margin: 0; }
+
+  .zen-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .zen-btn {
+    background: rgba(15, 16, 24, 0.82); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 10px 18px; border-radius: 999px; font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .zen-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.42); transform: translateY(-1px); }
+  .zen-btn.reflect-trigger {
+    background: linear-gradient(135deg, rgba(140,124,255,0.38), rgba(255,122,89,0.32));
+    border-color: rgba(140,124,255,0.65); box-shadow: 0 8px 24px rgba(140,124,255,0.25);
+  }
+
+  .sound-bar {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    background: rgba(15, 16, 26, 0.78); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 6px 12px;
+  }
+  .sound-select {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    color: #fff; border-radius: 999px; padding: 4px 10px; font-family: inherit;
+    font-size: 12px; font-weight: 700; outline: none; cursor: pointer;
+  }
+  .sound-select option { background: #10111a; color: #fff; }
+  .sound-vol { width: 72px; accent-color: var(--mint); cursor: pointer; }
+
+  .zen-hints { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-dim); }
+  .kbd-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #cbd5e1;
+  }
+
+  /* ===== نافذة الأسئلة الفلسفية والعميقة ===== */
+  .reflect-modal {
+    position: fixed; inset: 0; z-index: 75;
+    background: rgba(3, 4, 10, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.25s var(--ease), visibility 0.25s;
+  }
+  .reflect-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .reflect-card {
+    width: 100%; max-width: 640px; max-height: 88dvh; overflow-y: auto;
+    background: #0e101b; border: 1px solid rgba(140,124,255,0.38); border-radius: 24px;
+    padding: 22px 20px; text-align: right; box-shadow: 0 24px 70px rgba(0,0,0,0.7);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .reflect-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .reflect-head h3 { margin: 0; font-size: 17px; font-weight: 900; color: #fff; }
+  .reflect-saved-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(94,234,212,0.12); border: 1px solid rgba(94,234,212,0.28);
+    color: var(--mint); font-size: 11.5px; font-weight: 700;
+  }
+  .reflect-close {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+    color: #fff; font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .reflect-cats { display: flex; gap: 7px; flex-wrap: wrap; }
+  .reflect-cat-btn {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04);
+    color: var(--text-dim); padding: 6px 12px; border-radius: 999px;
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease);
+  }
+  .reflect-cat-btn.on { color: #fff; background: rgba(140,124,255,0.26); border-color: var(--accent); }
+  .reflect-q-box {
+    background: linear-gradient(135deg, rgba(140,124,255,0.12), rgba(94,234,212,0.06));
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 18px;
+  }
+  .reflect-q-tag { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--mint); margin-bottom: 8px; }
+  .reflect-q-text { margin: 0 0 8px; font-size: 16.5px; font-weight: 800; color: #fff; line-height: 1.7; }
+  .reflect-q-sub { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .reflect-note {
+    width: 100%; min-height: 84px; resize: vertical;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 11px 14px; color: #fff; font-family: inherit; font-size: 13.5px; outline: none;
+  }
+  .reflect-note:focus { border-color: var(--accent); }
+  .reflect-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .reflect-counter { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-dim); }
+  .reflect-saved-list { display: none; flex-direction: column; gap: 10px; max-height: 220px; overflow-y: auto; }
+  .reflect-saved-list.open { display: flex; }
+  .reflect-saved-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; }
+  .reflect-saved-item strong { display: block; font-size: 12.5px; color: var(--mint); margin-bottom: 4px; }
+  .reflect-saved-item p { margin: 0; font-size: 13px; color: #e2e8f0; white-space: pre-wrap; }
+
+  /* ===== الحاوية الرئيسية ===== */
+  .wrap {
+    position: relative; z-index: 1; max-width: 1180px; margin: 0 auto;
+    padding: 28px 20px 64px; min-height: 100dvh; display: flex; flex-direction: column; gap: 24px;
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0.35s;
+  }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 2px; }
+  .title-block h1 {
+    font-size: clamp(22px, 3vw, 28px); font-weight: 900; margin: 0 0 4px; letter-spacing: -0.4px;
+    background: linear-gradient(90deg, #a79bff, #ff997d, #67e8f9, #a79bff);
+    background-size: 300% 100%; animation: titleShimmer 12s linear infinite;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  @keyframes titleShimmer { to { background-position: 300% 0; } }
+  .title-block p { margin: 0; color: var(--text-dim); font-size: 13px; }
+  .sync-badge {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 12px;
+    font-size: 11px; font-weight: 700; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  }
+  .sync-badge.synced { color: var(--done); border-color: rgba(52,178,123,0.3); }
+  .sync-badge.error, .sync-badge.offline { color: var(--danger); border-color: rgba(255,107,122,0.3); }
+
+  .hdr-actions { display: flex; align-items: center; gap: 10px; }
+  .hdr-btn {
+    height: 44px; padding: 0 14px; min-width: 44px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--card); color: #fff;
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .hdr-btn:hover { border-color: var(--border-hi); background: var(--card-hover); transform: translateY(-2px); }
+  .hdr-btn:active { transform: scale(0.95); }
+  .hdr-btn .lbl-txt { display: inline; font-size: 12.5px; }
+  @media (max-width: 600px) { .hdr-btn .lbl-txt { display: none; } .hdr-btn { padding: 0; width: 44px; } }
+
+  .motivation {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(90deg, rgba(140,124,255,0.12), rgba(255,122,89,0.08), rgba(94,234,212,0.10));
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 13px 18px;
+  }
+  .motivation p { margin: 0; font-size: 13.5px; font-weight: 700; color: #f1f5f9; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); transition: border-color 0.25s var(--ease);
+  }
+  @media (hover: hover) { .card:hover { border-color: rgba(140,124,255,0.32); } }
+
+  .tabs {
+    position: sticky; top: 12px; z-index: 25; display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 6px; padding: 6px; background: rgba(12, 13, 20, 0.88);
+    border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .tab-ind {
+    position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(140,124,255,0.65), rgba(255,122,89,0.5));
+    box-shadow: 0 6px 22px rgba(140,124,255,0.38);
+    transition: transform 0.36s var(--ease-spring), width 0.32s var(--ease); z-index: 0; will-change: transform, width;
+  }
+  .tab {
+    position: relative; z-index: 1; border: 0; background: transparent; color: var(--text-dim);
+    font: 700 13.5px 'Tajawal', sans-serif; padding: 11px 6px; border-radius: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px; transition: color 0.2s var(--ease);
+  }
+  .tab b { font-size: 16px; font-weight: 400; transition: transform 0.25s var(--ease-spring); }
+  .tab:hover, .tab.on { color: #fff; }
+  .tab.on b { transform: scale(1.14) translateY(-1px); }
+  @media (max-width: 520px) { .tab { flex-direction: column; gap: 2px; font-size: 11.5px; padding: 9px 4px; } }
+
+  .panel { display: none; flex-direction: column; gap: 24px; }
+  .panel.on { display: flex; }
+  .panel.on > * { animation: panelRise 0.36s var(--ease) both; animation-delay: calc(var(--n, 0) * 35ms); }
+  .panel.on > *:nth-child(2) { --n: 1; }
+  .panel.on > *:nth-child(3) { --n: 2; }
+  .panel.on > *:nth-child(4) { --n: 3; }
+  .panel.on > *:nth-child(5) { --n: 4; }
+  .panel.on > *:nth-child(6) { --n: 5; }
+  .panel.out { display: flex; opacity: 0; transform: translate3d(var(--dx, 18px), 0, 0); transition: opacity 0.16s var(--ease), transform 0.16s var(--ease); }
+  @keyframes panelRise { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+
+  .hero {
+    padding: 26px 28px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px 28px; align-items: center;
+    position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(24, 22, 48, 0.86), rgba(12, 13, 20, 0.84));
+  }
+  .hero.perfect { border-color: rgba(245,199,107,0.55); box-shadow: 0 0 42px rgba(245,199,107,0.18); }
+  .hero-clock small { display: block; font-size: 12.5px; color: var(--text-dim); font-weight: 700; margin-bottom: 10px; }
+  .digits { display: flex; direction: ltr; align-items: center; gap: 8px; }
+  .digits > div { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px 8px; text-align: center; min-width: 68px; }
+  .digits b { display: block; font: 700 30px/1 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; color: #fff; }
+  .digits i { font-style: normal; font-size: 10.5px; color: var(--text-dim); }
+  .digits > span { font: 700 22px 'IBM Plex Mono', monospace; color: var(--text-dim); }
+  .hero[data-u="warn"] .digits b { color: var(--gold); }
+  .hero[data-u="crit"] .digits b { color: var(--danger); }
+  .hero[data-u="done"] .digits b { color: var(--done); }
+
+  .dbar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 12px; }
+  .dbar u { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--mint)); transition: width 0.7s var(--ease); }
+
+  .hero-side { display: flex; align-items: center; gap: 18px; }
+  .ring { position: relative; width: 92px; height: 92px; flex: none; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+  .ring .rb { stroke: rgba(255,255,255,0.08); }
+  .ring .rf { stroke: url(#hg); stroke-dasharray: 263.9; stroke-dashoffset: 263.9; transition: stroke-dashoffset 0.7s var(--ease); }
+  .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 18px 'IBM Plex Mono', monospace; }
+  .hero-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .hero-info strong { font-size: 23px; font-weight: 900; }
+  .hero-info span { font-size: 13px; color: var(--text-dim); }
+  .chip {
+    align-self: flex-start; font-style: normal; font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 999px; background: rgba(255,122,89,0.14);
+    border: 1px solid rgba(255,122,89,0.35); color: #ffd0c2;
+  }
+  .mbar { grid-column: 1 / -1; }
+  .mrow { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); font-weight: 700; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding: 20px; } .digits > div { min-width: 58px; padding: 8px 10px 6px; } .digits b { font-size: 26px; } }
+
+  .settings-card { padding: 14px 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .settings-card select {
+    background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 8px 12px; font-family: inherit; font-size: 13.5px; font-weight: 700; outline: none; cursor: pointer; min-width: 96px;
+  }
+  .settings-card select option { background: #12131c; color: #fff; }
+  .nav-btn {
+    width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--input-bg); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s var(--ease);
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); transform: scale(1.06); }
+  .nav-btn svg { width: 16px; height: 16px; }
+  .settings-card .spacer { flex: 1; }
+  .toggle-past-btn {
+    background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 8px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease);
+  }
+  .toggle-past-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--accent); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stat-card { padding: 20px 14px; text-align: center; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+  .stat-card:nth-child(2)::after { background: linear-gradient(90deg, var(--done), var(--mint)); }
+  .stat-card:nth-child(3)::after { background: linear-gradient(90deg, var(--gold), var(--accent-2)); }
+  .stat-card .num {
+    font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 700; display: block; margin-bottom: 4px;
+    background: linear-gradient(90deg, #67e8f9, #a79bff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-card .lbl { font-size: 12px; color: var(--text-dim); font-weight: 700; }
+
+  .add-row { display: flex; gap: 12px; }
+  .add-row input {
+    flex: 1; background: rgba(15,16,24,0.78); border: 1px solid var(--border); color: var(--text);
+    border-radius: 16px; padding: 14px 18px; font-family: inherit; font-size: 14.5px; outline: none;
+  }
+  .add-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(140,124,255,0.16); }
+  .add-row button {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none;
+    border-radius: 16px; padding: 0 28px; font-family: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer;
+  }
+
+  .grid-scroll { overflow: auto; max-height: min(62vh, 540px); border-radius: var(--radius); contain: layout style; }
+  table.tracker { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 12.5px; table-layout: fixed; }
+  table.tracker th, table.tracker td { border-left: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0; text-align: center; }
+  .past-hidden { display: none !important; }
+  table.tracker th.day-col, table.tracker td.day-col { width: var(--day-col-width); min-width: var(--day-col-width); max-width: var(--day-col-width); }
+  table.tracker thead th { position: sticky; top: 0; z-index: 4; background: rgba(22,24,36,0.96); color: #e2e8f0; font-weight: 700; padding: 10px 2px; font-size: 11px; white-space: nowrap; }
+  .corner-cell { position: sticky; right: 0; top: 0; z-index: 12 !important; background: #171926 !important; width: 210px !important; min-width: 210px !important; max-width: 210px !important; text-align: right !important; padding: 10px 14px !important; border-right: 1px solid var(--border); }
+  .habit-cell { position: sticky; right: 0; z-index: 9; background: rgba(16,17,26,0.96); text-align: right; padding: 8px 12px; width: 210px !important; min-width: 210px !important; max-width: 210px !important; font-weight: 700; font-size: 13px; border-right: 1px solid var(--border); }
+  .habit-cell-wrapper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .habit-info { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .habit-actions { display: flex; align-items: center; gap: 2px; opacity: 0.65; }
+  tr:hover .habit-actions { opacity: 1; }
+  .row-handle { cursor: grab; color: var(--text-dim); padding: 2px 4px; font-size: 13px; }
+  .move-btn, .del-habit { background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 3px; font-size: 11px; border-radius: 5px; }
+  .move-btn:hover { color: var(--accent); background: rgba(255,255,255,0.08); }
+  .del-habit { font-size: 15px; }
+  .del-habit:hover { color: var(--danger); }
+
+  .chk-cell { height: 42px; cursor: pointer; vertical-align: middle; }
+  .chk-cell:hover { background: rgba(255,255,255,0.04); }
+  .chk-box { width: 20px; height: 20px; margin: 0 auto; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 7px; position: relative; transition: all 0.2s var(--ease-spring); }
+  .chk-cell.done .chk-box { background: var(--done); border-color: var(--done); box-shadow: 0 0 12px rgba(52,178,123,0.45); transform: scale(1.06); }
+  .chk-box::after { content: ''; position: absolute; left: 50%; top: 46%; width: 28%; height: 54%; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: translate(-50%,-50%) rotate(45deg) scale(0); transition: transform 0.2s var(--ease-spring); }
+  .chk-cell.done .chk-box::after { transform: translate(-50%,-50%) rotate(45deg) scale(1); }
+  th.is-today, td.is-today { background-color: rgba(140,124,255,0.11); }
+  table.tracker thead th.is-today { color: #c4baff; box-shadow: inset 0 -2px 0 var(--accent); }
+
+  .mood-row th, .motiv-row th { background: rgba(24,26,38,0.96); text-align: right; padding: 8px 14px; font-size: 12px; position: sticky; right: 0; z-index: 9; border-right: 1px solid var(--border); }
+  .mv-cell { cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 12px; color: var(--text-dim); height: 38px; line-height: 38px; }
+  .mv-cell[data-value="0"] { color: rgba(255,255,255,0.12); }
+  .mv-cell.hi { color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; margin: 0; color: #fff; }
+  .section-title::before { content: ''; width: 4px; height: 20px; border-radius: 99px; background: linear-gradient(var(--accent), var(--accent-2)); }
+  .swipe-hint { font-size: 12px; color: var(--text-dim); background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px; }
+
+  .carousel-wrap { position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .carousel-track { display: flex; flex-direction: row; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 6px 4px 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .carousel-track::-webkit-scrollbar { display: none; }
+  .carousel-item { flex: 0 0 auto; scroll-snap-align: center; }
+  .carousel-item-wide { width: min(88vw, 540px); }
+  .carousel-item-day { width: 220px; }
+  @media (min-width: 1024px) { .carousel-item-wide { width: 520px; } .carousel-item-day { width: 240px; } }
+  .carousel-nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .car-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .car-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .car-dots { display: flex; gap: 6px; align-items: center; }
+  .car-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.22); border: none; padding: 0; cursor: pointer; }
+  .car-dot.on { width: 24px; background: linear-gradient(90deg, var(--accent), var(--mint)); }
+
+  .week-nav { display: flex; align-items: center; gap: 12px; }
+  .week-nav .week-label { font-weight: 800; font-size: 15px; flex: 1; text-align: center; }
+  .week-nav .today-btn { font-size: 12px; color: var(--mint); background: rgba(94,234,212,0.1); border: 1px solid rgba(94,234,212,0.3); border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 700; padding: 7px 14px; }
+
+  .overall-card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; }
+  .overall-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; justify-content: center; flex: 1; }
+  .overall-row svg.bar-svg { flex: 1; min-width: 210px; height: auto; }
+  .overall-donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .overall-donut-wrap svg { width: 104px; height: 104px; }
+  .overall-donut-wrap .cap { font-size: 12px; color: var(--text-dim); font-weight: 700; }
+
+  .day-card { overflow: hidden; display: flex; flex-direction: column; min-height: 310px; }
+  .day-card.is-today { outline: 2px solid var(--accent); box-shadow: 0 0 26px rgba(140,124,255,0.32); }
+  .day-card .dc-head { background: linear-gradient(135deg, rgba(44,46,66,0.9), rgba(22,23,34,0.9)); padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .day-card .dc-head .wd { font-weight: 800; font-size: 15px; }
+  .day-card .dc-head .dt { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .day-card .dc-donut { display: flex; justify-content: center; padding: 14px 0 8px; }
+  .day-card .dc-donut svg { width: 72px; height: 72px; }
+  .day-card .dc-tasks { padding: 0 14px 12px; display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto; flex: 1; }
+  .day-card .dc-task { display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+  .day-card .dc-task .box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--text-dim); flex-shrink: 0; position: relative; }
+  .day-card .dc-task.done .box { background: var(--done); border-color: var(--done); }
+  .day-card .dc-task .box::after { content: ''; position: absolute; left: 50%; top: 46%; width: 28%; height: 54%; border: solid #fff; border-width: 0 2px 2px 0; transform: translate(-50%,-50%) rotate(45deg) scale(0); }
+  .day-card .dc-task.done .box::after { transform: translate(-50%,-50%) rotate(45deg) scale(1); }
+  .day-card .dc-task span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .day-card .dc-task.done span { color: var(--text-dim); text-decoration: line-through; }
+  .day-card .dc-foot { padding: 10px 14px 14px; font-size: 11.5px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+
+  .chart-card, .heat-card { padding: 24px; min-height: 310px; display: flex; flex-direction: column; justify-content: space-between; }
+  .ct { font-size: 14.5px; font-weight: 800; margin-bottom: 14px; color: #e2e8f0; }
+  .chart-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .bar { fill: url(#barGrad); }
+  .axis-label { fill: var(--text-dim); font-size: 9px; font-family: 'Tajawal', sans-serif; }
+  .donut-row { display: flex; align-items: center; justify-content: center; gap: 26px; flex: 1; }
+  .donut-row svg { width: 132px; height: 132px; flex-shrink: 0; }
+  .donut-legend { font-size: 14px; font-weight: 700; display: flex; flex-direction: column; gap: 12px; }
+  .donut-legend div { display: flex; align-items: center; gap: 10px; }
+  .donut-legend .dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+
+  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; direction: rtl; }
+  .heat b { font-size: 10px; text-align: center; color: var(--text-dim); font-weight: 700; }
+  .hc { aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 600 11px 'IBM Plex Mono', monospace; background: rgba(255,255,255,0.05); color: var(--text-dim); }
+  .hc.l1 { background: rgba(140,124,255,0.28); color: #fff; }
+  .hc.l2 { background: rgba(140,124,255,0.55); color: #fff; }
+  .hc.l3 { background: rgba(94,234,212,0.55); color: #04201b; }
+  .hc.l4 { background: linear-gradient(135deg, #f5c76b, #ff9a5a); color: #2a1300; }
+  .hc.fut { opacity: 0.35; }
+  .hc.tod { outline: 2px solid #fff; outline-offset: 1px; }
+  .heat-foot { margin-top: 14px; font-size: 12.5px; color: var(--text-dim); text-align: center; }
+
+  .analysis-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  @media (min-width: 900px) { .analysis-grid { grid-template-columns: 1.4fr 1fr; } }
+  .analysis-card { padding: 14px; overflow-x: auto; }
+  table.analysis { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.analysis th, table.analysis td { padding: 13px 10px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: center; }
+  table.analysis th { font-size: 11.5px; color: var(--text-dim); font-weight: 700; }
+  table.analysis td:first-child, table.analysis th:first-child { text-align: right; }
+  .prog-bar-wrap { width: 82px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--mint)); }
+
+  .top-list { display: flex; flex-direction: column; gap: 10px; }
+  .top-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .top-rank { width: 28px; height: 28px; border-radius: 9px; background: rgba(140,124,255,0.16); font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; color: #c4baff; }
+  .top-row .name { flex: 1; font-size: 14px; font-weight: 700; }
+  .top-row .pct { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--mint); font-weight: 700; }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 12px; margin-top: 12px; opacity: 0.85; }
+  .foot-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .foot-actions button { background: var(--card); color: var(--text-dim); border: 1px solid var(--border); border-radius: 12px; padding: 8px 16px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .foot-actions button:hover { color: #fff; border-color: var(--accent); }
+
+  .toast-box { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 80; pointer-events: none; }
+  .toast {
+    pointer-events: auto; display: flex; align-items: center; gap: 14px;
+    background: rgba(20, 21, 32, 0.94); border: 1px solid rgba(255,255,255,0.16);
+    color: #fff; padding: 12px 20px; border-radius: 16px; font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.55); opacity: 0; transform: translate3d(0, 12px, 0); transition: all 0.25s var(--ease);
+  }
+  .toast.in { opacity: 1; transform: none; }
+  .toast button { background: none; border: none; color: var(--mint); font-family: inherit; font-weight: 800; cursor: pointer; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.84); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 90; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+  .modal-box { background: #10111a; border: 1px solid var(--danger); border-radius: 24px; padding: 30px 24px 24px; max-width: 390px; width: 100%; text-align: center; }
+  .modal-box .emoji { font-size: 42px; margin-bottom: 10px; }
+  .modal-box h2 { margin: 0 0 12px; font-size: 19px; color: var(--danger); }
+  .modal-box p { margin: 0 0 20px; font-size: 14.5px; line-height: 1.7; font-weight: 700; }
+  .modal-box .pct-line { font-size: 12.5px; color: var(--text-dim); margin-bottom: 20px; }
+  .modal-box button { background: var(--danger); color: #fff; border: none; border-radius: 14px; padding: 13px 20px; font-family: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel.on > *, .title-block h1, .zen-tool.active { animation: none !important; }
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body data-bg="nebula">
+
+<!-- الخلفيات -->
+<div class="bgl" id="bg-live"><canvas id="bgL1"></canvas><canvas id="bgL2"></canvas></div>
+<div class="bgl" id="bg-dusk">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05061a"/><stop offset=".38" stop-color="#17104a"/><stop offset=".62" stop-color="#4a1d73"/><stop offset=".8" stop-color="#b8386a"/><stop offset=".92" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffc16b"/></linearGradient>
+      <radialGradient id="sn"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffd37a"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#ff9a6b" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#dk)"/>
+    <circle cx="1120" cy="610" r="430" fill="url(#gl)"/><circle cx="1120" cy="610" r="115" fill="url(#sn)"/><circle cx="1120" cy="610" r="82" fill="#fff3cf"/>
+    <polygon points="0,900 0,690 63,587 172,680 262,607 363,659 424,628 538,673 647,629 733,662 803,582 922,688 978,602 1099,675 1169,608 1225,681 1311,604 1381,681 1451,606 1526,689 1640,601 1741,682 1650,900" fill="#6a2a80"/>
+    <polygon points="0,900 0,740 109,613 160,736 262,625 353,725 439,633 525,732 600,645 694,694 803,636 880,727 930,666 1008,725 1080,616 1162,714 1225,667 1294,733 1374,610 1465,731 1571,621 1666,698 1650,900" fill="#43195f"/>
+    <polygon points="0,900 0,800 55,680 118,768 195,713 237,756 294,701 392,775 480,685 558,792 636,658 707,761 787,713 871,768 930,715 1020,775 1103,658 1185,751 1249,663 1316,750 1407,710 1457,788 1553,688 1630,784 1700,691 1650,900" fill="#2a1046"/>
+    <polygon points="0,900 0,860 47,788 102,853 141,772 221,826 294,782 356,848 400,788 446,821 522,750 596,851 647,760 718,824 797,789 862,831 922,784 981,856 1062,747 1124,847 1203,763 1282,824 1342,771 1407,841 1451,777 1526,858 1564,760 1613,837 1672,775 1650,900" fill="#150826"/>
+  </svg>
+  <i class="vig"></i>
+</div>
+<div class="bgl" id="bg-ocean"><canvas id="bgOceanCanvas"></canvas></div>
+<div class="bgl" id="bg-cyber"><canvas id="bgCyberCanvas"></canvas></div>
+<div class="bgl" id="bg-emerald">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="em1" cx="20%" cy="20%" r="55%"><stop offset="0" stop-color="#10b981" stop-opacity="0.28"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></radialGradient>
+      <radialGradient id="em2" cx="85%" cy="80%" r="50%"><stop offset="0" stop-color="#14b8a6" stop-opacity="0.25"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#em1)"/>
+    <rect width="1600" height="900" fill="url(#em2)"/>
+  </svg>
+</div>
+<canvas id="bg-canvas"></canvas>
+<div class="bg-dimmer"></div>
+
+<!-- طبقة إخفاء الشاشة / التركيز (5 أفكار مستقلة ومختلفة) -->
+<div class="zen-layer" id="zenLayer" data-tint="midnight" aria-hidden="true">
+  <div class="zen-topbar">
+    <span class="zen-badge">وضع إخفاء الشاشة · 5 أدوات للتركيز والصفاء</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+      <div class="zen-tints" aria-label="لون أجواء التركيز">
+        <button type="button" class="zen-tint-dot on" data-zen-tint="midnight" style="background:#1e293b;" aria-label="ليلي"></button>
+        <button type="button" class="zen-tint-dot" data-zen-tint="violet" style="background:#7c3aed;" aria-label="بنفسجي"></button>
+        <button type="button" class="zen-tint-dot" data-zen-tint="teal" style="background:#14b8a6;" aria-label="فيروزي"></button>
+        <button type="button" class="zen-tint-dot" data-zen-tint="amber" style="background:#d97706;" aria-label="دافئ"></button>
+      </div>
+      <button type="button" class="zen-btn reflect-trigger" id="openReflectBtn">💭 أسئلة فلسفية للتأمل</button>
+    </div>
+  </div>
+
+  <div class="zen-switcher" role="tablist" aria-label="أدوات وضع إخفاء الشاشة">
+    <button type="button" class="zen-idea-btn active" data-zen-tool="pendulum" role="tab" aria-selected="true">⚖️ البندول الهادئ</button>
+    <button type="button" class="zen-idea-btn" data-zen-tool="dump" role="tab" aria-selected="false">📝 تفريغ الذهن</button>
+    <button type="button" class="zen-idea-btn" data-zen-tool="focus" role="tab" aria-selected="false">⏱️ مؤقت صامت</button>
+    <button type="button" class="zen-idea-btn" data-zen-tool="stars" role="tab" aria-selected="false">✨ أفق النجوم</button>
+    <button type="button" class="zen-idea-btn" data-zen-tool="micro" role="tab" aria-selected="false">🎯 خطوة واحدة</button>
+  </div>
+
+  <div class="zen-stage">
+    <!-- 1. البندول الهادئ -->
+    <div class="zen-tool active" id="zt-pendulum">
+      <div class="pendulum-arena">
+        <div class="pendulum-pivot"></div>
+        <div class="pendulum-arm" id="pendulumArm"><div class="pendulum-bob"></div></div>
+        <div class="pendulum-track-arc"></div>
+      </div>
+      <p class="micro-step-text">اترك حركة البندول تهدئ ضجيج الأفكار من حولك.</p>
+      <div class="preset-row">
+        <button type="button" class="chip-toggle on" data-pend-speed="0.75">بطيء</button>
+        <button type="button" class="chip-toggle" data-pend-speed="1.15">هادئ</button>
+        <button type="button" class="chip-toggle" data-pend-speed="1.6">متوازن</button>
+        <button type="button" class="chip-toggle" id="pendTickToggle">🔔 تكة خشبية: إيقاف</button>
+      </div>
+    </div>
+
+    <!-- 2. تفريغ الذهن -->
+    <div class="zen-tool" id="zt-dump">
+      <div class="dump-box">
+        <textarea class="dump-textarea" id="brainDumpInput" placeholder="اكتب هنا كل ما يثقل ذهنك أو يشغلك الآن دون ترتيب أو رقابة… ثم أفرغه متى شئت."></textarea>
+        <div class="dump-footer">
+          <span id="dumpStatus">خاص بك · يُحفظ تلقائياً · 0 كلمة</span>
+          <button type="button" class="chip-toggle" id="clearDumpBtn">🔥 تحرير الفكرة ومسحها</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. مؤقت صامت -->
+    <div class="zen-tool" id="zt-focus">
+      <div class="preset-row">
+        <button type="button" class="chip-toggle on" data-focus-min="5">5 د</button>
+        <button type="button" class="chip-toggle" data-focus-min="10">10 د</button>
+        <button type="button" class="chip-toggle" data-focus-min="25">25 د</button>
+      </div>
+      <div class="focus-ring-wrap">
+        <svg viewBox="0 0 170 170" aria-hidden="true">
+          <defs>
+            <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8c7cff"/>
+              <stop offset="100%" stop-color="#5eead4"/>
+            </linearGradient>
+          </defs>
+          <circle class="focus-ring-bg" cx="85" cy="85" r="74"/>
+          <circle class="focus-ring-fg" id="focusRingFg" cx="85" cy="85" r="74"/>
+        </svg>
+        <div class="focus-digits" id="focusClock">05:00</div>
+      </div>
+      <div class="action-row">
+        <button type="button" class="zen-btn" id="focusToggleBtn">▶ ابدأ</button>
+        <button type="button" class="zen-btn" id="focusResetBtn">↺ إعادة ضبط</button>
+      </div>
+      <p class="micro-step-note" id="focusHint">جلسة صامتة بلا مشتتات — اضغط Space للبدء أو الإيقاف المؤقت.</p>
+    </div>
+
+    <!-- 4. أفق النجوم -->
+    <div class="zen-tool" id="zt-stars">
+      <div class="starfield-box" id="starfieldBox" title="انقر لإطلاق شهاب هادئ">
+        <canvas id="starfieldCanvas"></canvas>
+      </div>
+      <p class="micro-step-note">حرّك المؤشر لتوجيه النجوم، وانقر لإطلاق شهاب هادئ.</p>
+    </div>
+
+    <!-- 5. بطاقة خطوة واحدة -->
+    <div class="zen-tool" id="zt-micro">
+      <div class="micro-flip-wrap">
+        <div class="micro-step-card" id="microStepCard">
+          <span class="reflect-q-tag" id="microStepCat">بداية خفيفة</span>
+          <p class="micro-step-text" id="microStepText">افتح الصفحة أو الأداة الأولى فقط لمدة دقيقتين دون إلزام نفسك بالإتمام الكامل.</p>
+          <p class="micro-step-note" id="microStepNote">تخفيض الاحتكاك في البداية أسهل بكثير من انتظار الدافع الكبير.</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <button type="button" class="zen-btn" id="doneMicroStepBtn">✅ أنجزت هذه الخطوة</button>
+        <button type="button" class="zen-btn" id="nextMicroStepBtn">🎲 خطوة جديدة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zen-controls">
+    <div class="sound-bar">
+      <button type="button" class="chip-toggle" id="zenSoundMuteBtn">🔇 الصوت: مكتوم</button>
+      <select class="sound-select" id="ambientSelect" aria-label="المشهد الصوتي المحيطي">
+        <option value="off">صامت</option>
+        <option value="rain">مطر هادئ</option>
+        <option value="brown">ضوضاء بنية</option>
+        <option value="waves">أمواج البحر</option>
+        <option value="drone">رنين تأملي</option>
+      </select>
+      <input type="range" class="sound-vol" id="soundVol" min="0" max="1" step="0.05" value="0.35" aria-label="مستوى الصوت">
+    </div>
+    <button type="button" class="zen-btn" id="zenBgBtn">🎨 تغيير الخلفية</button>
+    <button type="button" class="zen-btn" id="zenQuoteBtn">✨ عبارة أخرى</button>
+    <button type="button" class="zen-btn" id="zenExitBtn">↩ إظهار الشاشة</button>
+  </div>
+  <div class="zen-hints" aria-hidden="true">
+    <span class="kbd-pill">Esc</span> للعودة
+    <span class="kbd-pill">Space</span> تشغيل/إيقاف المؤقت الصامت
+  </div>
+</div>
+
+<!-- نافذة الأسئلة الفلسفية والعميقة -->
+<div class="reflect-modal" id="reflectModal" role="dialog" aria-modal="true" aria-labelledby="reflectModalTitle">
+  <div class="reflect-card">
+    <div class="reflect-head">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="reflectModalTitle">🤔 أسئلة فلسفية للتأمل</h3>
+        <span class="reflect-saved-badge" id="reflectSavedCountBadge">0 محفوظ</span>
+      </div>
+      <div class="action-row">
+        <button type="button" class="chip-toggle" id="randomReflectBtn">🎲 عشوائي</button>
+        <button type="button" class="chip-toggle" id="copyCurrentReflectBtn">📄 نسخ الحالي</button>
+        <button type="button" class="chip-toggle" id="copyReflectBtn">📋 نسخ الكل</button>
+        <button type="button" class="chip-toggle" id="toggleSavedReflectBtn">📂 إجاباتي</button>
+        <button type="button" class="reflect-close" id="closeReflectBtn" aria-label="إغلاق">×</button>
+      </div>
+    </div>
+
+    <div class="reflect-cats" id="reflectCats">
+      <button type="button" class="reflect-cat-btn on" data-cat="all">الكل</button>
+      <button type="button" class="reflect-cat-btn" data-cat="today">تأخير اليوم</button>
+      <button type="button" class="reflect-cat-btn" data-cat="gap">الانقطاع والغياب</button>
+      <button type="button" class="reflect-cat-btn" data-cat="persistence">الاستمرارية والصمود</button>
+      <button type="button" class="reflect-cat-btn" data-cat="growth">التطور والنمو</button>
+    </div>
+
+    <div class="reflect-saved-list" id="reflectSavedList"></div>
+
+    <div class="reflect-q-box" id="reflectQBox">
+      <span class="reflect-q-tag" id="reflectTag">تأخير اليوم</span>
+      <p class="reflect-q-text" id="reflectQuestion">—</p>
+      <p class="reflect-q-sub" id="reflectSub">—</p>
+    </div>
+
+    <textarea class="reflect-note" id="reflectNoteInput" placeholder="دوّن إجابة صادقة لنفسك هنا… تُحفظ تلقائياً."></textarea>
+
+    <div class="reflect-nav">
+      <button type="button" class="zen-btn" id="prevReflectBtn">→ السابق</button>
+      <span class="reflect-counter" id="reflectCounter">1 / 1</span>
+      <button type="button" class="zen-btn" id="nextReflectBtn">التالي ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- المحتوى الرئيسي -->
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>متتبع العادات الاحترافي</h1>
+      <p>مساحة هادئة لتنظيم عاداتك بوضوح وانسيابية</p>
+      <p class="sync-badge" id="syncBadge" role="status" aria-live="polite">⏳ جاري الاتصال…</p>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" class="hdr-btn" id="hdrSoundBtn" title="تشغيل أو كتم الصوت" aria-label="الصوت"><span id="hdrSoundIcon">🔇</span><span class="lbl-txt">الصوت</span></button>
+      <button type="button" class="hdr-btn" id="zenBtn" title="إخفاء الشاشة ووضع التركيز" aria-label="إخفاء الشاشة"><span>🌌</span><span class="lbl-txt">إخفاء الشاشة</span></button>
+      <button type="button" class="hdr-btn" id="bgBtn" title="تغيير الخلفية" aria-label="تغيير الخلفية"><span>🎨</span><span class="lbl-txt">الخلفية</span></button>
+    </div>
+  </header>
+
+  <div class="motivation"><span>✨</span><p id="motivationText">ابدأ الآن — كل يوم فرصة جديدة</p></div>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <i class="tab-ind" id="tabInd"></i>
+    <button class="tab on" data-t="today"><b>✅</b><span>اليوم</span></button>
+    <button class="tab" data-t="week"><b>📅</b><span>الأسبوع</span></button>
+    <button class="tab" data-t="stats"><b>📊</b><span>الإحصائيات</span></button>
+    <button class="tab" data-t="analysis"><b>🏆</b><span>التحليل</span></button>
+  </nav>
+
+  <!-- تبويب اليوم -->
+  <section class="panel on" id="p-today">
+    <div class="card hero" id="hero">
+      <div class="hero-clock">
+        <small>⏳ ينتهي اليوم خلال</small>
+        <div class="digits">
+          <div><b id="hHH">--</b><i>ساعة</i></div><span>:</span>
+          <div><b id="hMM">--</b><i>دقيقة</i></div><span>:</span>
+          <div><b id="hSS">--</b><i>ثانية</i></div>
+        </div>
+        <div class="dbar"><u id="hDayBar"></u></div>
+      </div>
+      <div class="hero-side">
+        <div class="ring">
+          <svg viewBox="0 0 100 100">
+            <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8c7cff"/><stop offset="1" stop-color="#5eead4"/></linearGradient></defs>
+            <circle class="rb" cx="50" cy="50" r="42"/><circle class="rf" id="hRingFg" cx="50" cy="50" r="42"/>
+          </svg>
+          <b id="hPct">0%</b>
+        </div>
+        <div class="hero-info">
+          <strong id="hDone">0 / 0</strong>
+          <span id="hMsg">—</span>
+          <em class="chip">🔥 <b id="hStreak">0</b> يوم متتالي</em>
+        </div>
+      </div>
+      <div class="mbar">
+        <div class="mrow"><span id="hMonthLbl">—</span><span id="hMonthPct">0%</span></div>
+        <div class="dbar"><u id="hMonthBar"></u></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="card stat-card"><span class="num" id="statGoal">0</span><span class="lbl">الهدف الشهري</span></div>
+      <div class="card stat-card"><span class="num" id="statCompleted">0</span><span class="lbl">مكتمل</span></div>
+      <div class="card stat-card"><span class="num" id="statLeft">0</span><span class="lbl">متبقي</span></div>
+    </div>
+
+    <div class="card settings-card month-bar">
+      <button class="nav-btn" id="prevMonthBtn" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <select id="monthSelect"></select><select id="yearSelect"></select>
+      <button class="nav-btn" id="nextMonthBtn" aria-label="الشهر القادم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="spacer"></div>
+      <button type="button" class="toggle-past-btn" id="monthTodayBtn">📍 اليوم</button>
+      <button type="button" class="toggle-past-btn" id="togglePastBtn">👁️ إخفاء الأيام السابقة</button>
+    </div>
+
+    <div class="add-row">
+      <input id="habitInput" type="text" placeholder="أضف عادة جديدة… مثال: قراءة 📖" maxlength="60" />
+      <button id="addHabitBtn">إضافة</button>
+    </div>
+
+    <div class="grid-scroll card">
+      <table class="tracker" id="trackerTable"></table>
+    </div>
+  </section>
+
+  <!-- تبويب الأسبوع -->
+  <section class="panel" id="p-week">
+    <div class="section-head">
+      <h2 class="section-title">نظرة عامة على الأسبوع</h2>
+      <span class="swipe-hint">↔ اسحب أو اضغط الأسهم للتقليب</span>
+    </div>
+    <div class="card settings-card week-nav">
+      <button class="nav-btn" id="prevWeekBtn" aria-label="الأسبوع السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="week-label" id="weekLabel">—</div>
+      <button class="today-btn" id="thisWeekBtn">هذا الأسبوع</button>
+      <button class="nav-btn" id="nextWeekBtn" aria-label="الأسبوع القادم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="carousel-wrap">
+      <div class="carousel-track" id="weekTrack">
+        <div class="carousel-item carousel-item-wide">
+          <div class="card overall-card">
+            <div class="ct">التقدم العام الأسبوعي</div>
+            <div class="overall-row">
+              <svg class="bar-svg" id="overallBarChart" viewBox="0 0 320 130"></svg>
+              <div class="overall-donut-wrap">
+                <svg id="overallDonut" viewBox="0 0 100 100"></svg>
+                <div class="cap" id="overallCap">0 / 0 مكتمل</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-nav">
+        <button type="button" class="car-btn" data-car-prev="weekTrack" aria-label="السابق">→</button>
+        <div class="car-dots" id="weekDots"></div>
+        <button type="button" class="car-btn" data-car-next="weekTrack" aria-label="التالي">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- تبويب الإحصائيات -->
+  <section class="panel" id="p-stats">
+    <div class="section-head">
+      <h2 class="section-title">التقدم الإحصائي</h2>
+      <span class="swipe-hint">↔ اسحب أو اضغط الأسهم للتقليب</span>
+    </div>
+    <div class="carousel-wrap">
+      <div class="carousel-track" id="statsTrack">
+        <div class="carousel-item carousel-item-wide"><div class="card heat-card"><div class="ct">🗓️ خريطة الالتزام الشهرية</div><div class="heat" id="heatMap"></div><div class="heat-foot" id="heatFoot"></div></div></div>
+        <div class="carousel-item carousel-item-wide"><div class="card chart-card"><div class="ct">📊 التقدم اليومي خلال الشهر</div><svg id="dailyChart" viewBox="0 0 600 130"></svg></div></div>
+        <div class="carousel-item carousel-item-wide"><div class="card chart-card"><div class="ct">📈 متوسط التقدم الأسبوعي</div><svg id="weeklyChart" viewBox="0 0 300 130"></svg></div></div>
+        <div class="carousel-item carousel-item-wide"><div class="card chart-card"><div class="ct">😊 الحالة المزاجية والتحفيز</div><svg id="moodChart" viewBox="0 0 600 130"></svg></div></div>
+        <div class="carousel-item carousel-item-wide"><div class="card chart-card"><div class="ct">🎯 الإحصائيات العامة</div><div class="donut-row"><svg viewBox="0 0 100 100" id="donutSvg"></svg><div class="donut-legend" id="donutLegend"></div></div></div></div>
+      </div>
+      <div class="carousel-nav">
+        <button type="button" class="car-btn" data-car-prev="statsTrack" aria-label="السابق">→</button>
+        <div class="car-dots" id="statsDots"></div>
+        <button type="button" class="car-btn" data-car-next="statsTrack" aria-label="التالي">←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- تبويب التحليل -->
+  <section class="panel" id="p-analysis">
+    <div class="section-head"><h2 class="section-title">تحليل العادات والترتيب</h2></div>
+    <div class="analysis-grid">
+      <div class="card analysis-card"><table class="analysis" id="analysisTable"></table></div>
+      <div class="top-list" id="topList"></div>
+    </div>
+  </section>
+
+  <footer>
+    يُحفظ تلقائياً ويتزامن بين جميع أجهزتك
+    <div class="foot-actions">
+      <button type="button" id="exportBtn">⬇ تصدير نسخة احتياطية</button>
+      <button type="button" id="importBtn">⬆ استعادة نسخة</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </footer>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="modal-overlay" id="warningModal" role="dialog" aria-modal="true" aria-labelledby="warningText">
+  <div class="modal-box">
+    <div class="emoji">😤</div>
+    <h2>تنبيه الإنجاز اليومي!</h2>
+    <p id="warningText">—</p>
+    <div class="pct-line" id="warningPctLine"></div>
+    <button id="warningCloseBtn">حسناً، سأتحسن اليوم!</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var HABITS_KEY = 'ht_habits_v1', ENTRIES_KEY = 'ht_entries_v1', MOOD_KEY = 'ht_mood_v1',
+      MOTIV_KEY = 'ht_motiv_v1', DISMISSED_KEY = 'ht_dismissed_v1', TS_KEY = 'ht_ts_v1',
+      DUMP_KEY = 'ht_zen_dump_v1', REFLECT_NOTES_KEY = 'ht_reflect_notes_v1';
+
+  function safeGet(k){ try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+  function safeSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function safeGetRaw(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+  function safeSetRaw(k,v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function dateKey(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
+  function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var today = new Date(); today.setHours(0,0,0,0);
+  var todayKey = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+  var habitsStore = safeGet(HABITS_KEY);
+  if (!Array.isArray(habitsStore)) {
+    habitsStore = [
+      {id: uid(), name: 'الاستيقاظ 6:00', emoji:'⏰'},
+      {id: uid(), name: 'تأمل', emoji:'🧘'},
+      {id: uid(), name: 'رياضة', emoji:'💪'},
+      {id: uid(), name: 'قراءة 10 صفحات', emoji:'📖'},
+      {id: uid(), name: 'تعلّم مهارة', emoji:'📈'},
+      {id: uid(), name: 'تخطيط اليوم', emoji:'📝'},
+      {id: uid(), name: 'نوم قبل 11', emoji:'🛌'}
+    ];
+  }
+  var entriesStore = safeGet(ENTRIES_KEY) || {};
+  var moodStore = safeGet(MOOD_KEY) || {};
+  var motivStore = safeGet(MOTIV_KEY) || {};
+  var dismissedWarnings = safeGet(DISMISSED_KEY) || [];
+  var localTs = parseInt(safeGet(TS_KEY), 10) || 0;
+
+  function persistLocalOnly(){
+    safeSet(HABITS_KEY, habitsStore); safeSet(ENTRIES_KEY, entriesStore);
+    safeSet(MOOD_KEY, moodStore); safeSet(MOTIV_KEY, motivStore);
+    safeSet(DISMISSED_KEY, dismissedWarnings); safeSet(TS_KEY, localTs);
+  }
+  var saveTimer = null;
+  function persist(){
+    localTs = Date.now();
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ saveTimer = null; persistLocalOnly(); }, 250);
+    schedulePush();
+  }
+
+  var viewYear = today.getFullYear(), viewMonth = today.getMonth(), hidePastDays = false;
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var WD_SHORT = ['سبت','أحد','اثن','ثلا','أرب','خمي','جمع'];
+  var WD_FULL = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  function satIndex(d){ return (d.getDay()+1)%7; }
+  function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+  function addDays(d,n){ var r = new Date(d); r.setDate(r.getDate()+n); return r; }
+  function startOfWeek(d){ var r = new Date(d); r.setDate(r.getDate()-satIndex(r)); r.setHours(0,0,0,0); return r; }
+  var viewedWeekStart = startOfWeek(today);
+
+  function isChecked(hid, key){ return !!(entriesStore[hid] && entriesStore[hid][key]); }
+  function toggleChecked(hid, key){
+    if (!entriesStore[hid]) entriesStore[hid] = {};
+    if (entriesStore[hid][key]) delete entriesStore[hid][key]; else entriesStore[hid][key] = true;
+  }
+  function habitActualCount(hid, y, m){
+    var tot = daysInMonth(y,m), c = 0;
+    for (var d=1; d<=tot; d++) if (isChecked(hid, dateKey(y,m,d))) c++;
+    return c;
+  }
+  function dailyCompletedCount(key){
+    var c = 0; habitsStore.forEach(function(h){ if (isChecked(h.id, key)) c++; }); return c;
+  }
+
+  var QUOTES = [
+    'ابدأ الآن، حتى لو كانت خطوة صغيرة',
+    'كل يوم فرصة جديدة لتصبح أفضل',
+    'الاستمرارية أهم من الكمال',
+    'الهدوء ليس غياب الضجيج، بل وضوح الرؤية وسط يومك',
+    'خطوة كل يوم توصلك لمكان بعيد',
+    'العادات الصغيرة تصنع نتائج استثنائية',
+    'ركّز على الخطوة القادمة فقط'
+  ];
+  var motivationTextEl = document.getElementById('motivationText');
+  motivationTextEl.textContent = QUOTES[(today.getDate()+today.getMonth()) % QUOTES.length];
+
+  // Controls
+  var yearSelect = document.getElementById('yearSelect'), monthSelect = document.getElementById('monthSelect');
+  for (var y = today.getFullYear()-2; y <= today.getFullYear()+2; y++) {
+    var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o);
+  }
+  MONTHS.forEach(function(n,i){ var o = document.createElement('option'); o.value = i; o.textContent = n; monthSelect.appendChild(o); });
+  function syncSelects(){ yearSelect.value = viewYear; monthSelect.value = viewMonth; }
+  syncSelects();
+  yearSelect.addEventListener('change', function(){ viewYear = +yearSelect.value; renderAll(); });
+  monthSelect.addEventListener('change', function(){ viewMonth = +monthSelect.value; renderAll(); });
+  document.getElementById('prevMonthBtn').addEventListener('click', function(){ viewMonth--; if (viewMonth<0){viewMonth=11;viewYear--;} syncSelects(); renderAll(); });
+  document.getElementById('nextMonthBtn').addEventListener('click', function(){ viewMonth++; if (viewMonth>11){viewMonth=0;viewYear++;} syncSelects(); renderAll(); });
+  document.getElementById('monthTodayBtn').addEventListener('click', function(){ viewYear=today.getFullYear(); viewMonth=today.getMonth(); syncSelects(); renderAll(); });
+  document.getElementById('togglePastBtn').addEventListener('click', function(){
+    hidePastDays = !hidePastDays;
+    this.textContent = hidePastDays ? '👁️ إظهار الأيام السابقة' : '👁️ إخفاء الأيام السابقة';
+    renderGrid();
+  });
+  document.getElementById('prevWeekBtn').addEventListener('click', function(){ viewedWeekStart = addDays(viewedWeekStart, -7); renderWeek(); });
+  document.getElementById('nextWeekBtn').addEventListener('click', function(){ viewedWeekStart = addDays(viewedWeekStart, 7); renderWeek(); });
+  document.getElementById('thisWeekBtn').addEventListener('click', function(){ viewedWeekStart = startOfWeek(today); renderWeek(); });
+
+  // Grid
+  var trackerTable = document.getElementById('trackerTable');
+  function renderGrid(){
+    var totalDays = daysInMonth(viewYear, viewMonth);
+    var html = '<thead><tr><th class="corner-cell">العادة</th>';
+    for (var d=1; d<=totalDays; d++){
+      var dt = new Date(viewYear, viewMonth, d), k = dateKey(viewYear, viewMonth, d);
+      var cls = (k===todayKey?' is-today':'') + (hidePastDays && dt<today?' past-hidden':'');
+      html += '<th class="day-col'+cls+'">'+WD_SHORT[satIndex(dt)]+'<br>'+d+'</th>';
+    }
+    html += '</tr></thead><tbody>';
+    habitsStore.forEach(function(h){
+      html += '<tr data-hid="'+h.id+'" draggable="true" class="habit-row"><th class="habit-cell"><div class="habit-cell-wrapper">' +
+        '<span class="row-handle" title="اسحب للترتيب">☰</span>' +
+        '<div class="habit-info">'+(h.emoji?h.emoji+' ':'')+escapeHtml(h.name)+'</div>' +
+        '<div class="habit-actions">' +
+          '<button class="move-btn" data-move-up="'+h.id+'">▲</button>' +
+          '<button class="move-btn" data-move-down="'+h.id+'">▼</button>' +
+          '<button class="del-habit" data-del="'+h.id+'">×</button>' +
+        '</div></div></th>';
+      for (var d=1; d<=totalDays; d++){
+        var dt = new Date(viewYear, viewMonth, d), k = dateKey(viewYear, viewMonth, d), done = isChecked(h.id, k);
+        var cls = (done?' done':'') + (k===todayKey?' is-today':'') + (hidePastDays && dt<today?' past-hidden':'');
+        html += '<td class="chk-cell day-col'+cls+'" data-check="'+h.id+'" data-date="'+k+'"><div class="chk-box"></div></td>';
+      }
+      html += '</tr>';
+    });
+    ['mood','motiv'].forEach(function(type){
+      html += '<tr class="'+(type==='mood'?'mood-row':'motiv-row')+'"><th>'+(type==='mood'?'😊 المزاج':'🔥 التحفيز')+'</th>';
+      var store = type==='mood'?moodStore:motivStore;
+      for (var d=1; d<=totalDays; d++){
+        var dt = new Date(viewYear, viewMonth, d), k = dateKey(viewYear, viewMonth, d), v = store[k]||0;
+        var cls = (v>=4?' hi':'') + (hidePastDays && dt<today?' past-hidden':'');
+        html += '<td class="mv-cell day-col'+cls+'" data-mv="'+type+'" data-date="'+k+'" data-value="'+v+'">'+(v||'–')+'</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    trackerTable.innerHTML = html;
+    setupDrag();
+  }
+
+  var dragged = null;
+  function setupDrag(){
+    trackerTable.querySelectorAll('tr.habit-row').forEach(function(row){
+      row.addEventListener('dragstart', function(){ dragged = this; this.style.opacity='0.45'; });
+      row.addEventListener('dragend', function(){ this.style.opacity=''; dragged = null; });
+      row.addEventListener('dragover', function(e){
+        e.preventDefault();
+        if (this !== dragged && dragged) {
+          var rect = this.getBoundingClientRect(), next = (e.clientY - rect.top) / rect.height > 0.5;
+          trackerTable.querySelector('tbody').insertBefore(dragged, next ? this.nextSibling : this);
+        }
+      });
+      row.addEventListener('drop', function(e){
+        e.preventDefault();
+        var newH = [];
+        trackerTable.querySelectorAll('tr.habit-row').forEach(function(r){
+          var f = habitsStore.find(function(h){ return h.id === r.dataset.hid; });
+          if (f) newH.push(f);
+        });
+        if (newH.length === habitsStore.length) { habitsStore = newH; persist(); renderAll(); }
+      });
+    });
+  }
+
+  function moveHabit(id, dir){
+    var i = habitsStore.findIndex(function(h){ return h.id===id; });
+    if (i<0) return;
+    var j = i + (dir==='up'?-1:1);
+    if (j<0 || j>=habitsStore.length) return;
+    var t = habitsStore[i]; habitsStore[i] = habitsStore[j]; habitsStore[j] = t;
+    persist(); renderAll();
+  }
+
+  trackerTable.addEventListener('click', function(e){
+    var up = e.target.closest('[data-move-up]'); if (up) { moveHabit(up.dataset.moveUp,'up'); return; }
+    var dn = e.target.closest('[data-move-down]'); if (dn) { moveHabit(dn.dataset.moveDown,'down'); return; }
+    var chk = e.target.closest('[data-check]');
+    if (chk) {
+      toggleChecked(chk.dataset.check, chk.dataset.date);
+      var nowDone = isChecked(chk.dataset.check, chk.dataset.date);
+      chk.classList.toggle('done', nowDone);
+      if (nowDone) sfxPing(587.33, 0.1);
+      persist(); refreshDerived(); return;
+    }
+    var del = e.target.closest('[data-del]');
+    if (del) {
+      var id = del.dataset.del, idx = habitsStore.findIndex(function(h){ return h.id===id; });
+      if (idx<0) return;
+      var rem = habitsStore[idx], remE = entriesStore[id];
+      habitsStore.splice(idx,1); delete entriesStore[id]; persist(); renderAll();
+      toast('تم حذف «'+rem.name+'»', 'تراجع', function(){
+        habitsStore.splice(Math.min(idx,habitsStore.length),0,rem);
+        if (remE) entriesStore[id]=remE; persist(); renderAll();
+      });
+      return;
+    }
+    var mv = e.target.closest('[data-mv]');
+    if (mv) {
+      var st = mv.dataset.mv==='mood'?moodStore:motivStore, k = mv.dataset.date;
+      var next = (st[k]||0) >= 5 ? 0 : (st[k]||0)+1;
+      if (!next) delete st[k]; else st[k]=next;
+      mv.textContent = next||'–'; mv.dataset.value = next; mv.classList.toggle('hi', next>=4);
+      persist(); refreshDerived();
+    }
+  });
+
+  function addHabit(){
+    var inp = document.getElementById('habitInput'), val = inp.value.trim();
+    if (!val) return;
+    var emoji = '', m = val.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    if (m) { emoji = m[0]; val = val.replace(m[0],'').trim(); }
+    if (!val) return;
+    if (habitsStore.some(function(h){ return h.name===val; })) { toast('هذه العادة موجودة بالفعل'); return; }
+    habitsStore.push({id: uid(), name: val, emoji: emoji||'✅'});
+    inp.value = ''; persist(); renderAll();
+  }
+  document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+  document.getElementById('habitInput').addEventListener('keydown', function(e){ if (e.key==='Enter') addHabit(); });
+
+  // Stats, Hero & Charts
+  function computeStreak(){
+    var n = habitsStore.length; if (!n) return 0;
+    var need = Math.ceil(n*0.5), counts = {};
+    habitsStore.forEach(function(h){ var e=entriesStore[h.id]; if (!e) return; for (var k in e) if (e[k]) counts[k]=(counts[k]||0)+1; });
+    var st = 0, d = new Date(today);
+    if ((counts[todayKey]||0) < need) d.setDate(d.getDate()-1);
+    while (st < 1000 && (counts[dateKey(d.getFullYear(),d.getMonth(),d.getDate())]||0) >= need) { st++; d.setDate(d.getDate()-1); }
+    return st;
+  }
+
+  function renderHero(){
+    var n = habitsStore.length, done = dailyCompletedCount(todayKey), pct = n?Math.round(done/n*100):0;
+    document.getElementById('hDone').textContent = done+' / '+n;
+    document.getElementById('hPct').textContent = pct+'%';
+    document.getElementById('hStreak').textContent = computeStreak();
+    document.getElementById('hMsg').textContent = !n?'أضف عادتك الأولى':done>=n?'يوم مثالي، أحسنت ✨':'باقي '+(n-done)+' لإكمال يومك';
+    document.getElementById('hRingFg').style.strokeDashoffset = (263.9*(1-pct/100)).toFixed(1);
+    document.getElementById('hero').classList.toggle('perfect', n>0 && done>=n);
+    var dim = daysInMonth(viewYear, viewMonth), goal = n*dim, tot = 0;
+    habitsStore.forEach(function(h){ tot += habitActualCount(h.id, viewYear, viewMonth); });
+    var mp = goal?Math.round(tot/goal*100):0;
+    document.getElementById('hMonthLbl').textContent = 'إنجاز '+MONTHS[viewMonth]+': '+tot+' / '+goal;
+    document.getElementById('hMonthPct').textContent = mp+'%';
+    document.getElementById('hMonthBar').style.width = mp+'%';
+    document.getElementById('statGoal').textContent = goal;
+    document.getElementById('statCompleted').textContent = tot;
+    document.getElementById('statLeft').textContent = Math.max(goal-tot,0);
+
+    var C = 2*Math.PI*40, dash = (mp/100)*C;
+    document.getElementById('donutSvg').innerHTML =
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13"/>' +
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" stroke-width="13" stroke-dasharray="'+dash.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)" stroke-linecap="round"/>' +
+      '<text x="50" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="IBM Plex Mono, monospace">'+mp+'%</text>';
+    document.getElementById('donutLegend').innerHTML =
+      '<div><span class="dot" style="background:var(--accent)"></span> مكتمل '+mp+'%</div>' +
+      '<div><span class="dot" style="background:rgba(255,255,255,0.12)"></span> متبقي '+(100-mp)+'%</div>';
+  }
+
+  function renderHeat(){
+    var n = habitsStore.length, dim = daysInMonth(viewYear, viewMonth), off = satIndex(new Date(viewYear, viewMonth, 1));
+    var wd = ['سبت','أحد','اثن','ثلا','أرب','خمي','جمع'], sum = [0,0,0,0,0,0,0], cnt = [0,0,0,0,0,0,0];
+    var html = wd.map(function(w){ return '<b>'+w+'</b>'; }).join('');
+    for (var i=0; i<off; i++) html += '<span></span>';
+    for (var d=1; d<=dim; d++){
+      var dt = new Date(viewYear, viewMonth, d), k = dateKey(viewYear, viewMonth, d), c = dailyCompletedCount(k);
+      var r = n?c/n:0, fut = dt>today, lv = fut?0:Math.ceil(r*4), wi = satIndex(dt);
+      if (!fut && n) { sum[wi]+=r; cnt[wi]++; }
+      html += '<div class="hc l'+lv+(k===todayKey?' tod':'')+(fut?' fut':'')+'" title="'+d+': '+c+'/'+n+'">'+d+'</div>';
+    }
+    document.getElementById('heatMap').innerHTML = html;
+    var best=-1, bv=-1; for (var j=0;j<7;j++) if (cnt[j] && sum[j]/cnt[j]>bv) { bv=sum[j]/cnt[j]; best=j; }
+    document.getElementById('heatFoot').textContent = best>=0 && bv>0 ? '⭐ أفضل أيامك التزاماً: '+WD_FULL[best]+' ('+Math.round(bv*100)+'%)' : 'ابدأ بتسجيل عاداتك لتظهر الخريطة';
+  }
+
+  function renderCharts(){
+    var total = daysInMonth(viewYear, viewMonth), n = habitsStore.length;
+    var W=600, H=130, cH=100, step=(W-12)/total, bW=step*0.68;
+    var p = ['<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--mint)"/></linearGradient></defs>'];
+    for (var d=1; d<=total; d++){
+      var pct = n?dailyCompletedCount(dateKey(viewYear,viewMonth,d))/n:0, h=pct*cH, x=6+(d-1)*step+(step-bW)/2;
+      p.push('<rect class="bar" x="'+x.toFixed(1)+'" y="'+(10+cH-h).toFixed(1)+'" width="'+bW.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2"/>');
+      if (d%5===0||d===1||d===total) p.push('<text class="axis-label" x="'+(x+bW/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle">'+d+'</text>');
+    }
+    document.getElementById('dailyChart').innerHTML = p.join('');
+
+    var wc = Math.ceil(total/7), wStep = 280/wc, wB = wStep*0.5;
+    var wp = ['<defs><linearGradient id="barGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent-2)"/></linearGradient></defs>'];
+    for (var i=0; i<wc; i++){
+      var s=0, cn=0;
+      for (var d=i*7+1; d<=Math.min((i+1)*7,total); d++){ s+=n?dailyCompletedCount(dateKey(viewYear,viewMonth,d))/n:0; cn++; }
+      var h=(cn?s/cn:0)*cH, x=10+i*wStep+(wStep-wB)/2;
+      wp.push('<rect x="'+x.toFixed(1)+'" y="'+(10+cH-h).toFixed(1)+'" width="'+wB.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="url(#barGrad2)"/>');
+      wp.push('<text class="axis-label" x="'+(x+wB/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle">أسبوع '+(i+1)+'</text>');
+    }
+    document.getElementById('weeklyChart').innerHTML = wp.join('');
+
+    function yPos(v){ return 12+(5-v)/5*96; }
+    var mPts=[], vPts=[];
+    for (var d=1; d<=total; d++){
+      var k=dateKey(viewYear,viewMonth,d), x=10+(d-1)*(580/(total-1||1));
+      if (moodStore[k]) mPts.push({x:x,y:yPos(moodStore[k])});
+      if (motivStore[k]) vPts.push({x:x,y:yPos(motivStore[k])});
+    }
+    function sPath(pts){
+      if (pts.length<2) return '';
+      var d='M'+pts[0].x.toFixed(1)+','+pts[0].y.toFixed(1);
+      for (var i=0;i<pts.length-1;i++){ var mx=(pts[i].x+pts[i+1].x)/2; d+=' C '+mx.toFixed(1)+','+pts[i].y.toFixed(1)+' '+mx.toFixed(1)+','+pts[i+1].y.toFixed(1)+' '+pts[i+1].x.toFixed(1)+','+pts[i+1].y.toFixed(1); }
+      return d;
+    }
+    var mp = [];
+    if (mPts.length>1) mp.push('<path d="'+sPath(mPts)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>');
+    if (vPts.length>1) mp.push('<path d="'+sPath(vPts)+'" fill="none" stroke="var(--accent-2)" stroke-width="2.5" stroke-linecap="round"/>');
+    mPts.forEach(function(pt){ mp.push('<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3" fill="var(--accent)"/>'); });
+    vPts.forEach(function(pt){ mp.push('<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3" fill="var(--accent-2)"/>'); });
+    if (!mPts.length && !vPts.length) mp.push('<text class="axis-label" x="300" y="68" text-anchor="middle" font-size="12">اضغط على صف المزاج أو التحفيز في الجدول لتسجيل تقييمك</text>');
+    document.getElementById('moodChart').innerHTML = mp.join('');
+  }
+
+  function renderAnalysis(){
+    var total = daysInMonth(viewYear, viewMonth);
+    var rows = habitsStore.map(function(h){
+      var act = habitActualCount(h.id, viewYear, viewMonth), pct = total?Math.round(act/total*100):0;
+      return { name: (h.emoji?h.emoji+' ':'')+h.name, goal: total, actual: act, left: total-act, pct: pct };
+    });
+    var html = '<thead><tr><th>العادة</th><th>الهدف</th><th>الفعلي</th><th>المتبقي</th><th>التقدم</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr><td>'+escapeHtml(r.name)+'</td><td>'+r.goal+'</td><td>'+r.actual+'</td><td>'+r.left+'</td>' +
+        '<td><span class="prog-bar-wrap"><span class="prog-bar-fill" style="width:'+r.pct+'%"></span></span>'+r.pct+'%</td></tr>';
+    });
+    document.getElementById('analysisTable').innerHTML = html + '</tbody>';
+    var top = document.getElementById('topList'); top.innerHTML = '';
+    rows.slice().sort(function(a,b){ return b.pct-a.pct; }).forEach(function(r,i){
+      top.innerHTML += '<div class="card top-row"><div class="top-rank">'+(i+1)+'</div><div class="name">'+escapeHtml(r.name)+'</div><div class="pct">'+r.pct+'%</div></div>';
+    });
+  }
+
+  function renderWeek(){
+    var dates = []; for (var i=0;i<7;i++) dates.push(addDays(viewedWeekStart,i));
+    var n = habitsStore.length, keys = dates.map(function(d){ return dateKey(d.getFullYear(),d.getMonth(),d.getDate()); });
+    document.getElementById('weekLabel').textContent = dates[0].getDate()+' '+MONTHS[dates[0].getMonth()]+' — '+dates[6].getDate()+' '+MONTHS[dates[6].getMonth()];
+
+    var W=320, H=130, mL=24, cH=100, step=(W-mL-8)/7, bW=step*0.52, maxV=Math.max(n,1), totC=0;
+    var p = ['<defs><linearGradient id="ovBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--mint)"/></linearGradient></defs>'];
+    keys.forEach(function(k,i){
+      var c = dailyCompletedCount(k); totC+=c;
+      var h=(c/maxV)*cH, x=mL+i*step+(step-bW)/2;
+      p.push('<rect x="'+x.toFixed(1)+'" y="'+(10+cH-h).toFixed(1)+'" width="'+bW.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="url(#ovBarGrad)"/>');
+      p.push('<text class="axis-label" x="'+(x+bW/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle">'+WD_SHORT[i]+'</text>');
+    });
+    document.getElementById('overallBarChart').innerHTML = p.join('');
+
+    var goal = n*7, pct = goal?Math.round(totC/goal*100):0, C = 2*Math.PI*40, dash = (pct/100)*C;
+    document.getElementById('overallDonut').innerHTML =
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="13"/>' +
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="var(--mint)" stroke-width="13" stroke-dasharray="'+dash.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)" stroke-linecap="round"/>' +
+      '<text x="50" y="56" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="IBM Plex Mono, monospace">'+pct+'%</text>';
+    document.getElementById('overallCap').textContent = totC+' / '+goal+' مكتمل';
+
+    var track = document.getElementById('weekTrack');
+    track.querySelectorAll('.day-item-wrap').forEach(function(el){ el.remove(); });
+    dates.forEach(function(d,i){
+      var k = keys[i], done = dailyCompletedCount(k), dPct = n?Math.round(done/n*100):0, dC = 2*Math.PI*30, dDash = (dPct/100)*dC;
+      var wrap = document.createElement('div');
+      wrap.className = 'carousel-item carousel-item-day day-item-wrap';
+      var tasks = habitsStore.map(function(h){
+        var dn = isChecked(h.id, k);
+        return '<div class="dc-task'+(dn?' done':'')+'" data-dccheck="'+h.id+'" data-date="'+k+'"><div class="box"></div><span>'+(h.emoji?h.emoji+' ':'')+escapeHtml(h.name)+'</span></div>';
+      }).join('');
+      wrap.innerHTML = '<div class="card day-card'+(k===todayKey?' is-today':'')+'">' +
+        '<div class="dc-head"><div class="wd">'+WD_FULL[i]+'</div><div class="dt">'+d.getDate()+' '+MONTHS[d.getMonth()]+'</div></div>' +
+        '<div class="dc-donut"><svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="30" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>' +
+        '<circle cx="35" cy="35" r="30" fill="none" stroke="var(--accent)" stroke-width="7" stroke-dasharray="'+dDash.toFixed(1)+' '+dC.toFixed(1)+'" transform="rotate(-90 35 35)" stroke-linecap="round"/>' +
+        '<text x="35" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="IBM Plex Mono, monospace">'+dPct+'%</text></svg></div>' +
+        '<div class="dc-tasks">'+tasks+'</div>' +
+        '<div class="dc-foot">منجز '+done+' — متبقي '+(n-done)+'</div></div>';
+      track.appendChild(wrap);
+    });
+    buildDots('weekTrack', 'weekDots');
+  }
+
+  document.getElementById('weekTrack').addEventListener('click', function(e){
+    var t = e.target.closest('[data-dccheck]'); if (!t) return;
+    toggleChecked(t.dataset.dccheck, t.dataset.date);
+    var gc = trackerTable.querySelector('td[data-check="'+t.dataset.dccheck+'"][data-date="'+t.dataset.date+'"]');
+    if (gc) gc.classList.toggle('done', isChecked(t.dataset.dccheck, t.dataset.date));
+    persist(); refreshDerived();
+  });
+
+  function refreshDerived(){ renderHero(); renderHeat(); renderCharts(); renderAnalysis(); renderWeek(); }
+  function renderAll(){ renderGrid(); refreshDerived(); }
+
+  // Carousel Dots & Arrows (RTL-safe)
+  function buildDots(trackId, dotsId){
+    var track = document.getElementById(trackId), dots = document.getElementById(dotsId);
+    if (!track || !dots) return;
+    var items = track.children.length;
+    dots.innerHTML = '';
+    for (var i=0; i<items; i++){
+      (function(idx){
+        var b = document.createElement('button');
+        b.className = 'car-dot' + (idx===0?' on':'');
+        b.addEventListener('click', function(){
+          var target = track.children[idx];
+          if (target) target.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+        });
+        dots.appendChild(b);
+      })(i);
+    }
+  }
+  function updateDots(trackId, dotsId){
+    var track = document.getElementById(trackId), dots = document.getElementById(dotsId);
+    if (!track || !dots) return;
+    var tr = track.getBoundingClientRect(), center = tr.left + tr.width/2, best = 0, minD = Infinity;
+    for (var i=0; i<track.children.length; i++){
+      var r = track.children[i].getBoundingClientRect(), dist = Math.abs((r.left + r.width/2) - center);
+      if (dist < minD) { minD = dist; best = i; }
+    }
+    Array.prototype.forEach.call(dots.children, function(d,i){ d.classList.toggle('on', i===best); });
+  }
+  ['weekTrack','statsTrack'].forEach(function(id){
+    var el = document.getElementById(id), dotsId = id==='weekTrack'?'weekDots':'statsDots';
+    el.addEventListener('scroll', function(){ updateDots(id, dotsId); }, {passive:true});
+  });
+  document.querySelectorAll('[data-car-prev]').forEach(function(b){
+    b.addEventListener('click', function(){ var tr = document.getElementById(b.dataset.carPrev); if (tr) tr.scrollBy({ left: 320, behavior:'smooth' }); });
+  });
+  document.querySelectorAll('[data-car-next]').forEach(function(b){
+    b.addEventListener('click', function(){ var tr = document.getElementById(b.dataset.carNext); if (tr) tr.scrollBy({ left: -320, behavior:'smooth' }); });
+  });
+
+  // Clock
+  function tickClock(){
+    var now = new Date(), ms = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1) - now, s = Math.max(0, Math.floor(ms/1000));
+    document.getElementById('hHH').textContent = pad(Math.floor(s/3600));
+    document.getElementById('hMM').textContent = pad(Math.floor(s%3600/60));
+    document.getElementById('hSS').textContent = pad(s%60);
+    document.getElementById('hDayBar').style.width = ((1-ms/86400000)*100).toFixed(2)+'%';
+    var u = (habitsStore.length && dailyCompletedCount(todayKey)>=habitsStore.length)?'done':ms<3600000?'crit':ms<10800000?'warn':'';
+    document.getElementById('hero').dataset.u = u;
+  }
+  setInterval(function(){ if (!document.hidden) tickClock(); }, 1000);
+  tickClock();
+
+  // Sync (jsonbin.io)
+  var JSONBIN_KEY = '$2a$10$PRyUNdwu74IV5rDZwgjf5eyJ.YoBhETPFylNtBQueCy966SuBN5f.', BIN_ID = '6ab95362ac6210605afb7564', pushTimer = null;
+  var syncBadge = document.getElementById('syncBadge');
+  function setSync(s){
+    syncBadge.className = 'sync-badge '+s;
+    syncBadge.textContent = s==='syncing'?'🔄 جاري المزامنة…':s==='synced'?'☁️ متزامن بين الأجهزة':s==='offline'?'⚠ يعمل محلياً':s==='error'?'⚠️ خطأ في المزامنة':'⏳ جاري الاتصال…';
+  }
+  function payload(){ return JSON.stringify({ habitsStore:habitsStore, entriesStore:entriesStore, moodStore:moodStore, motivStore:motivStore, ts:localTs }); }
+  function schedulePush(){ if (pushTimer) clearTimeout(pushTimer); setSync('syncing'); pushTimer = setTimeout(pushNow, 1200); }
+  async function pushNow(){
+    try {
+      var r = await fetch('https://api.jsonbin.io/v3/b/'+BIN_ID, { method:'PUT', headers:{'Content-Type':'application/json','X-Master-Key':JSONBIN_KEY}, body:payload() });
+      if (!r.ok) throw 0; setSync('synced');
+    } catch(e){ setSync('error'); }
+  }
+  async function syncPull(){
+    try {
+      var r = await fetch('https://api.jsonbin.io/v3/b/'+BIN_ID+'/latest', { headers:{'X-Master-Key':JSONBIN_KEY} });
+      if (!r.ok) throw 0;
+      var data = (await r.json()).record;
+      if (data && Array.isArray(data.habitsStore) && ((data.ts||0) > localTs || localTs===0)) {
+        habitsStore=data.habitsStore; entriesStore=data.entriesStore||{}; moodStore=data.moodStore||{}; motivStore=data.motivStore||{};
+        localTs=data.ts||0; persistLocalOnly(); renderAll();
+      }
+      setSync('synced');
+    } catch(e){ setSync(navigator.onLine===false?'offline':'error'); }
+  }
+
+  // Toast & Backup
+  var toastBox = document.getElementById('toastBox'), toastTimer = null;
+  function toast(msg, act, fn){
+    toastBox.innerHTML = '';
+    var d = document.createElement('div'); d.className = 'toast';
+    d.innerHTML = '<span>'+escapeHtml(msg)+'</span>' + (act?'<button>'+escapeHtml(act)+'</button>':'');
+    if (act) d.querySelector('button').addEventListener('click', function(){ toastBox.innerHTML=''; if (fn) fn(); });
+    toastBox.appendChild(d);
+    requestAnimationFrame(function(){ d.classList.add('in'); });
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastBox.innerHTML=''; }, act?6000:2600);
+  }
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.__nativeSaved = function(ok){ toast(ok ? 'تم تصدير النسخة الاحتياطية' : 'تعذّر حفظ الملف'); };
+      window.AndroidBridge.saveFile('habit-tracker-backup-'+todayKey+'.json', payload());
+      return;
+    }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([payload()],{type:'application/json'}));
+    a.download = 'habit-tracker-backup-'+todayKey+'.json'; a.click(); toast('تم تصدير النسخة الاحتياطية');
+  });
+  var imp = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', function(){ imp.click(); });
+  imp.addEventListener('change', function(){
+    var f = imp.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try {
+        var d = JSON.parse(fr.result); if (!Array.isArray(d.habitsStore)) throw 0;
+        habitsStore=d.habitsStore; entriesStore=d.entriesStore||{}; moodStore=d.moodStore||{}; motivStore=d.motivStore||{};
+        persist(); renderAll(); toast('تم استيراد البيانات بنجاح');
+      } catch(e){ toast('الملف غير صالح'); }
+      imp.value='';
+    };
+    fr.readAsText(f);
+  });
+
+  // Warning Modal
+  document.getElementById('warningCloseBtn').addEventListener('click', function(){ document.getElementById('warningModal').classList.remove('show'); persist(); });
+
+  // Tabs
+  var tabs = [].slice.call(document.querySelectorAll('.tab')), ind = document.getElementById('tabInd'), cur = 0, busy = false;
+  function place(){ var b = tabs[cur]; if (!b) return; ind.style.width = b.offsetWidth+'px'; ind.style.transform = 'translateX('+b.offsetLeft+'px)'; }
+  function showTab(i, inst){
+    if (i<0 || i>=tabs.length || (i===cur && !inst) || busy) return;
+    var from = document.querySelector('.panel.on'), to = document.getElementById('p-'+tabs[i].dataset.t), dir = i>cur?-1:1;
+    cur = i; tabs.forEach(function(b,k){ b.classList.toggle('on', k===i); }); place();
+    if (inst || !from) { document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); }); to.classList.add('on'); return; }
+    busy = true; from.style.setProperty('--dx',(dir*18)+'px'); from.classList.add('out');
+    setTimeout(function(){
+      from.classList.remove('on','out'); to.classList.add('on'); busy = false;
+      buildDots('statsTrack','statsDots'); buildDots('weekTrack','weekDots');
+    }, 160);
+  }
+  tabs.forEach(function(b,i){ b.addEventListener('click', function(){ showTab(i); }); });
+  setTimeout(place, 120);
+
+  // Web Audio Ambient + SFX
+  var audioCtx = null, soundEnabled = safeGetRaw('ht_sound_on') === '1';
+  var soundVolume = parseFloat(safeGetRaw('ht_sound_vol')); if (isNaN(soundVolume)) soundVolume = 0.35;
+  var ambientMode = safeGetRaw('ht_ambient_mode') || 'off';
+  var ambientNodes = [], ambientGain = null;
+
+  function ensureAudio(){
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
+    return audioCtx;
+  }
+  function stopAmbient(){
+    ambientNodes.forEach(function(n){
+      try { if (typeof n.stop === 'function') n.stop(); } catch(e){}
+      try { if (typeof n.disconnect === 'function') n.disconnect(); } catch(e){}
+    });
+    ambientNodes = []; ambientGain = null;
+  }
+  function createNoiseBuffer(ctx, type){
+    var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) {
+      var white = Math.random() * 2 - 1;
+      if (type === 'brown') { last = (last + 0.02 * white) / 1.02; data[i] = last * 2.8; }
+      else { data[i] = white * 0.45; }
+    }
+    return buf;
+  }
+  function startAmbient(mode){
+    stopAmbient();
+    if (!soundEnabled || !mode || mode === 'off') return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var master = ctx.createGain();
+    master.gain.value = Math.max(0.0001, soundVolume * 0.22);
+    master.connect(ctx.destination);
+    ambientGain = master;
+    if (mode === 'rain' || mode === 'brown') {
+      var src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, mode === 'brown' ? 'brown' : 'rain');
+      src.loop = true;
+      var filter = ctx.createBiquadFilter();
+      filter.type = mode === 'rain' ? 'bandpass' : 'lowpass';
+      filter.frequency.value = mode === 'rain' ? 1100 : 380;
+      src.connect(filter); filter.connect(master); src.start();
+      ambientNodes.push(src, filter, master);
+    } else if (mode === 'waves') {
+      var wSrc = ctx.createBufferSource();
+      wSrc.buffer = createNoiseBuffer(ctx, 'brown'); wSrc.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+      var lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.12; lfoGain.gain.value = 260;
+      lfo.connect(lfoGain); lfoGain.connect(lp.frequency);
+      wSrc.connect(lp); lp.connect(master); wSrc.start(); lfo.start();
+      ambientNodes.push(wSrc, lp, lfo, lfoGain, master);
+    } else if (mode === 'drone') {
+      [174.61, 261.63, 392.0].forEach(function(freq, idx){
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle'; osc.frequency.value = freq;
+        g.gain.value = idx === 0 ? 0.35 : 0.12;
+        osc.connect(g); g.connect(master); osc.start();
+        ambientNodes.push(osc, g);
+      });
+      ambientNodes.push(master);
+    }
+  }
+  function sfxPing(freq, dur){
+    if (!soundEnabled) return;
+    var ctx = ensureAudio(); if (!ctx) return;
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq || 520;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.01, soundVolume * 0.14), ctx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.12));
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + (dur || 0.12) + 0.02);
+  }
+  function sfxTick(){ sfxPing(280, 0.04); }
+  function sfxCelebrate(){
+    if (!soundEnabled) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ setTimeout(function(){ sfxPing(f, 0.22); }, i * 85); });
+  }
+
+  var hdrSoundIcon = document.getElementById('hdrSoundIcon');
+  var zenSoundMuteBtn = document.getElementById('zenSoundMuteBtn');
+  var ambientSelect = document.getElementById('ambientSelect');
+  var soundVol = document.getElementById('soundVol');
+  soundVol.value = soundVolume; ambientSelect.value = ambientMode;
+
+  function updateSoundUI(){
+    hdrSoundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+    zenSoundMuteBtn.textContent = soundEnabled ? '🔊 الصوت: يعمل' : '🔇 الصوت: مكتوم';
+    zenSoundMuteBtn.classList.toggle('on', soundEnabled);
+  }
+  updateSoundUI();
+
+  function toggleSoundMute(){
+    soundEnabled = !soundEnabled;
+    safeSetRaw('ht_sound_on', soundEnabled ? '1' : '0');
+    if (soundEnabled) {
+      if (ambientMode === 'off') { ambientMode = 'rain'; safeSetRaw('ht_ambient_mode', 'rain'); ambientSelect.value = 'rain'; }
+      startAmbient(ambientMode); sfxPing(620, 0.12);
+    } else { stopAmbient(); }
+    updateSoundUI();
+  }
+  document.getElementById('hdrSoundBtn').addEventListener('click', toggleSoundMute);
+  zenSoundMuteBtn.addEventListener('click', toggleSoundMute);
+  ambientSelect.addEventListener('change', function(){
+    ambientMode = ambientSelect.value; safeSetRaw('ht_ambient_mode', ambientMode);
+    if (ambientMode !== 'off' && !soundEnabled) { soundEnabled = true; safeSetRaw('ht_sound_on', '1'); }
+    if (ambientMode === 'off') stopAmbient(); else startAmbient(ambientMode);
+    updateSoundUI();
+  });
+  soundVol.addEventListener('input', function(){
+    soundVolume = parseFloat(soundVol.value) || 0; safeSetRaw('ht_sound_vol', String(soundVolume));
+    if (ambientGain && audioCtx) ambientGain.gain.setTargetAtTime(Math.max(0.0001, soundVolume * 0.22), audioCtx.currentTime, 0.05);
+  });
+
+  // Zen Tint
+  var zenLayerEl = document.getElementById('zenLayer');
+  var savedTint = safeGetRaw('ht_zen_tint') || 'midnight';
+  function applyZenTint(tint){
+    zenLayerEl.dataset.tint = tint; safeSetRaw('ht_zen_tint', tint);
+    document.querySelectorAll('[data-zen-tint]').forEach(function(dot){ dot.classList.toggle('on', dot.dataset.zenTint === tint); });
+  }
+  applyZenTint(savedTint);
+  document.querySelectorAll('[data-zen-tint]').forEach(function(dot){
+    dot.addEventListener('click', function(){ applyZenTint(dot.dataset.zenTint); sfxPing(500, 0.06); });
+  });
+
+  // Zen 5 Tools
+  var activeZenTool = 'pendulum', pendSpeed = 0.75, pendTickEnabled = false, lastPendSign = 0;
+  var pendulumArm = document.getElementById('pendulumArm');
+
+  document.querySelectorAll('[data-pend-speed]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      pendSpeed = parseFloat(btn.dataset.pendSpeed) || 0.75;
+      document.querySelectorAll('[data-pend-speed]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+    });
+  });
+  var pendTickToggle = document.getElementById('pendTickToggle');
+  pendTickToggle.addEventListener('click', function(){
+    pendTickEnabled = !pendTickEnabled;
+    pendTickToggle.classList.toggle('on', pendTickEnabled);
+    pendTickToggle.textContent = pendTickEnabled ? '🔔 تكة خشبية: تعمل' : '🔔 تكة خشبية: إيقاف';
+    if (pendTickEnabled && !soundEnabled) { soundEnabled = true; safeSetRaw('ht_sound_on', '1'); updateSoundUI(); }
+  });
+
+  var brainDumpInput = document.getElementById('brainDumpInput'), dumpStatus = document.getElementById('dumpStatus');
+  function updateDumpStats(){
+    var t = brainDumpInput.value.trim(), w = t ? t.split(/\s+/).length : 0;
+    dumpStatus.textContent = 'خاص بك · يُحفظ تلقائياً · ' + w + ' كلمة';
+  }
+  brainDumpInput.value = safeGetRaw(DUMP_KEY); updateDumpStats();
+  brainDumpInput.addEventListener('input', function(){ safeSetRaw(DUMP_KEY, brainDumpInput.value); updateDumpStats(); });
+  document.getElementById('clearDumpBtn').addEventListener('click', function(){
+    if (!brainDumpInput.value.trim()) return;
+    brainDumpInput.classList.add('releasing'); sfxPing(330, 0.3);
+    setTimeout(function(){
+      brainDumpInput.value = ''; safeSetRaw(DUMP_KEY, ''); brainDumpInput.classList.remove('releasing');
+      updateDumpStats(); toast('✨ تم تحرير أفكارك وتصفية المساحة');
+    }, 450);
+  });
+
+  var focusTotalSec = 5*60, focusRemainSec = focusTotalSec, focusTimerId = null;
+  var focusClock = document.getElementById('focusClock'), focusRingFg = document.getElementById('focusRingFg');
+  var focusToggleBtn = document.getElementById('focusToggleBtn'), focusHint = document.getElementById('focusHint');
+  function renderFocusTimer(){
+    focusClock.textContent = pad(Math.floor(focusRemainSec/60)) + ':' + pad(focusRemainSec%60);
+    focusRingFg.style.strokeDashoffset = (465 * (1 - (focusTotalSec ? focusRemainSec/focusTotalSec : 0))).toFixed(1);
+  }
+  function stopFocusTimer(){ if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; } focusToggleBtn.textContent = '▶ ابدأ'; }
+  function toggleFocusTimer(){
+    if (focusTimerId) { stopFocusTimer(); focusHint.textContent = 'تم الإيقاف المؤقت.'; return; }
+    if (focusRemainSec <= 0) focusRemainSec = focusTotalSec;
+    focusToggleBtn.textContent = '⏸ إيقاف مؤقت'; focusHint.textContent = 'جلسة صامتة جارية…';
+    focusTimerId = setInterval(function(){
+      if (focusRemainSec > 0) { focusRemainSec--; renderFocusTimer(); }
+      else { stopFocusTimer(); sfxCelebrate(); focusHint.textContent = '🎉 انتهت الجلسة بنجاح!'; toast('⏱️ انتهت جلسة التركيز الصامت'); }
+    }, 1000);
+  }
+  document.querySelectorAll('[data-focus-min]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      stopFocusTimer();
+      focusTotalSec = (parseInt(btn.dataset.focusMin, 10) || 5) * 60; focusRemainSec = focusTotalSec;
+      document.querySelectorAll('[data-focus-min]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+      renderFocusTimer();
+    });
+  });
+  focusToggleBtn.addEventListener('click', toggleFocusTimer);
+  document.getElementById('focusResetBtn').addEventListener('click', function(){ stopFocusTimer(); focusRemainSec = focusTotalSec; renderFocusTimer(); });
+  renderFocusTimer();
+
+  var starBox = document.getElementById('starfieldBox'), starCanvas = document.getElementById('starfieldCanvas'), starCtx = starCanvas.getContext('2d');
+  var sfW = 0, sfH = 0, sfStars = [], sfMeteors = [], sfPtrX = 0.5, sfPtrY = 0.5;
+  function resizeStarfield(){
+    var r = starBox.getBoundingClientRect();
+    sfW = starCanvas.width = Math.max(200, Math.round(r.width)); sfH = starCanvas.height = Math.max(120, Math.round(r.height));
+    sfStars = []; for (var i=0;i<60;i++) sfStars.push({ x:Math.random()*sfW, y:Math.random()*sfH, r:0.7+Math.random()*1.5, p:Math.random()*6.28, sp:0.001+Math.random()*0.002 });
+  }
+  function drawStarfield(t){
+    if (!sfW || !sfH) return;
+    starCtx.clearRect(0,0,sfW,sfH);
+    var ox = (sfPtrX-0.5)*16, oy = (sfPtrY-0.5)*10;
+    sfStars.forEach(function(s){
+      var sx = (s.x + ox*(s.r*0.5) + sfW) % sfW, sy = (s.y + oy*(s.r*0.5) + sfH) % sfH;
+      starCtx.globalAlpha = 0.35 + 0.65*Math.abs(Math.sin(t*s.sp+s.p));
+      starCtx.fillStyle = '#e2e8f0'; starCtx.beginPath(); starCtx.arc(sx,sy,s.r,0,6.283); starCtx.fill();
+    });
+    starCtx.globalAlpha = 1;
+    for (var i=sfMeteors.length-1;i>=0;i--){
+      var m = sfMeteors[i], g = starCtx.createLinearGradient(m.x,m.y,m.x-m.vx*12,m.y-m.vy*12);
+      g.addColorStop(0,'rgba(94,234,212,'+m.life.toFixed(2)+')'); g.addColorStop(1,'rgba(94,234,212,0)');
+      starCtx.strokeStyle = g; starCtx.lineWidth = 2; starCtx.beginPath(); starCtx.moveTo(m.x,m.y); starCtx.lineTo(m.x-m.vx*12,m.y-m.vy*12); starCtx.stroke();
+      m.x += m.vx; m.y += m.vy; m.life -= 0.025; if (m.life <= 0) sfMeteors.splice(i,1);
+    }
+  }
+  starBox.addEventListener('pointermove', function(e){ var r = starBox.getBoundingClientRect(); sfPtrX = (e.clientX-r.left)/Math.max(1,r.width); sfPtrY = (e.clientY-r.top)/Math.max(1,r.height); }, {passive:true});
+  starBox.addEventListener('click', function(e){ var r = starBox.getBoundingClientRect(); sfMeteors.push({ x:e.clientX-r.left, y:e.clientY-r.top, vx:-2.8-Math.random()*1.6, vy:1.6+Math.random(), life:1 }); sfxPing(780,0.14); });
+
+  var MICRO_STEPS = [
+    { cat:'بداية خفيفة', text:'افتح الصفحة أو الأداة الأولى فقط لمدة دقيقتين دون إلزام نفسك بالإتمام الكامل.', note:'تخفيض الاحتكاك في البداية أسهل بكثير من انتظار الدافع الكبير.' },
+    { cat:'كسر الجمود', text:'اكتب سطراً واحداً فقط عمّا تريد إنجازه الآن واترك الباقي للمسار.', note:'الوضوح يبدد التردد ويحول الهدف الكبير إلى فعل ملموس.' },
+    { cat:'تخفيف الضغط', text:'اشرب كوب ماء، نظّف زاوية صغيرة أمامك، ثم عد لخطوة واحدة فقط.', note:'الترتيب الخارجي البسيط يعيد الهدوء للتركيز الداخلي.' },
+    { cat:'الاستمرارية', text:'أنجز 10% فقط من العادة اليوم بدلاً من تركها 0%.', note:'القليل المستمر يحفظ هويتك وعادتك من الانقطاع.' }
+  ];
+  var microIdx = 0, microStepCard = document.getElementById('microStepCard');
+  function showMicroStep(idx){
+    microStepCard.classList.add('flipping');
+    setTimeout(function(){
+      var item = MICRO_STEPS[idx % MICRO_STEPS.length];
+      document.getElementById('microStepCat').textContent = item.cat;
+      document.getElementById('microStepText').textContent = item.text;
+      document.getElementById('microStepNote').textContent = item.note;
+      microStepCard.classList.remove('flipping');
+    }, 170);
+  }
+  document.getElementById('nextMicroStepBtn').addEventListener('click', function(){ microIdx = (microIdx+1)%MICRO_STEPS.length; sfxPing(540,0.08); showMicroStep(microIdx); });
+  document.getElementById('doneMicroStepBtn').addEventListener('click', function(){ sfxCelebrate(); toast('🎯 أحسنت! خطوة صغيرة صنعت فرقاً'); microIdx = (microIdx+1)%MICRO_STEPS.length; showMicroStep(microIdx); });
+
+  var zenToolBtns = [].slice.call(document.querySelectorAll('[data-zen-tool]'));
+  function selectZenTool(name){
+    activeZenTool = name; sfxPing(520,0.06);
+    zenToolBtns.forEach(function(b){ var on = b.dataset.zenTool === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on?'true':'false'); });
+    document.querySelectorAll('.zen-tool').forEach(function(el){ el.classList.toggle('active', el.id === 'zt-'+name); });
+    if (name === 'stars') resizeStarfield();
+    updateLoopState();
+  }
+  zenToolBtns.forEach(function(b){ b.addEventListener('click', function(){ selectZenTool(b.dataset.zenTool); }); });
+
+  function toggleZen(on){
+    document.body.classList.toggle('zen-mode', on);
+    zenLayerEl.setAttribute('aria-hidden', on?'false':'true');
+    if (!on) closeReflectModal(); else if (activeZenTool === 'stars') resizeStarfield();
+    updateLoopState();
+  }
+  document.getElementById('zenBtn').addEventListener('click', function(){ toggleZen(true); });
+  document.getElementById('zenExitBtn').addEventListener('click', function(){ toggleZen(false); });
+  var zenQuoteIdx = 0;
+  document.getElementById('zenQuoteBtn').addEventListener('click', function(){
+    zenQuoteIdx = (zenQuoteIdx+1)%QUOTES.length; motivationTextEl.textContent = QUOTES[zenQuoteIdx];
+    sfxPing(560,0.08); toast('✨ ' + QUOTES[zenQuoteIdx]);
+  });
+
+  // Philosophical Reflection Modal
+  var REFLECT_QUESTIONS = [
+    { cat:'today', tag:'إنجاز اليوم', q:'لماذا لم أكمل إنجازات اليوم؟ هل كان السبب ضيق الوقت حقاً، أم أنني أجلّت الخطوة الأولى خوفاً من عدم الكمال؟', sub:'فرّق بين عذر حقيقي خارج عن إرادتك وبين مقاومة داخلية تختبئ وراء الانشغال.' },
+    { cat:'today', tag:'إنجاز اليوم', q:'أي عادة من عادات اليوم لم تكتمل لأنها كانت أكبر من طاقتي الحالية في هذه اللحظة؟', sub:'أحياناً لا نحتاج إلى إرادة أقوى، بل إلى تقليص حجم الخطوة لتناسب طاقتنا الواقعية.' },
+    { cat:'gap', tag:'الانقطاع والغياب', q:'لماذا غبت وانقطعت لعدة أيام؟ ما الشعور أو الموقف الذي ظهر قبل الانقطاع مباشرة؟', sub:'الانقطاع نادراً ما يبدأ فجأة؛ غالباً يسبقه إرهاق أو إحباط أو شعور بأن اليوم قد ضاع.' },
+    { cat:'gap', tag:'الانقطاع والغياب', q:'هل انقطعت لأنني فقدت الهدف، أم لأنني جعلت غياب يوم واحد سبباً لتعليق كل المسار؟', sub:'التفكير الثنائي (إما 100% أو لا شيء) هو أكثر ما يطيل مدة الانقطاع.' },
+    { cat:'persistence', tag:'الثبات وعدم الانسحاب', q:'عندما يضعف الحماس وتظهر الرغبة في التراجع: ما الذي أتنازل عنه فعلاً إذا انسحبت الآن؟', sub:'الانسحاب المؤقت يريح اللحظة، لكنه يترك أثراً أعمق على ثقتك بنفسك.' },
+    { cat:'persistence', tag:'الثبات وعدم الانسحاب', q:'كيف أتعامل مع لحظات الضعف والفتور دون أن أُحوّلها إلى حكم نهائي على نفسي؟', sub:'الضعف حالة عابرة في المسير، وليس هوية دائمة تكتب مصيرك.' },
+    { cat:'growth', tag:'التطور والاستمرارية', q:'ما الذي تغيّر في شخصيتي وطريقة تفكيري منذ بدأت أحاول، حتى لو كانت الأرقام متذبذبة؟', sub:'النمو الحقيقي لا يُقاس بالكمال المتواصل فقط، بل بالقدرة على العودة بعد التعثر.' },
+    { cat:'growth', tag:'التطور والاستمرارية', q:'لو استمريت على وتيرتي الحالية لستة أشهر قادمة، هل ستقودني إلى الإنسان الذي أريد أن أكونه؟', sub:'العادات اليومية هي تصويت يومي لصالح النسخة القادمة منك.' }
+  ];
+  var reflectModal = document.getElementById('reflectModal'), reflectNoteInput = document.getElementById('reflectNoteInput');
+  var reflectSavedList = document.getElementById('reflectSavedList'), reflectQBox = document.getElementById('reflectQBox');
+  var toggleSavedReflectBtn = document.getElementById('toggleSavedReflectBtn');
+  var reflectNotesStore = safeGet(REFLECT_NOTES_KEY) || {}, activeReflectCat = 'all', reflectIndex = 0, showingSavedReflect = false;
+
+  function updateReflectSavedCount(){
+    var c = Object.keys(reflectNotesStore).filter(function(k){ return (reflectNotesStore[k]||'').trim(); }).length;
+    document.getElementById('reflectSavedCountBadge').textContent = c + ' محفوظ';
+  }
+  updateReflectSavedCount();
+  function getFilteredQuestions(){
+    if (activeReflectCat === 'all') return REFLECT_QUESTIONS;
+    var f = REFLECT_QUESTIONS.filter(function(x){ return x.cat === activeReflectCat; });
+    return f.length ? f : REFLECT_QUESTIONS;
+  }
+  function renderReflectQuestion(){
+    var list = getFilteredQuestions(); if (reflectIndex >= list.length) reflectIndex = 0;
+    var item = list[reflectIndex];
+    document.getElementById('reflectTag').textContent = item.tag;
+    document.getElementById('reflectQuestion').textContent = item.q;
+    document.getElementById('reflectSub').textContent = item.sub;
+    document.getElementById('reflectCounter').textContent = (reflectIndex+1) + ' / ' + list.length;
+    reflectNoteInput.value = reflectNotesStore[item.q] || '';
+  }
+  reflectNoteInput.addEventListener('input', function(){
+    var item = getFilteredQuestions()[reflectIndex]; if (!item) return;
+    if (reflectNoteInput.value.trim()) reflectNotesStore[item.q] = reflectNoteInput.value;
+    else delete reflectNotesStore[item.q];
+    safeSet(REFLECT_NOTES_KEY, reflectNotesStore); updateReflectSavedCount();
+  });
+  function renderSavedReflections(){
+    var keys = Object.keys(reflectNotesStore).filter(function(k){ return (reflectNotesStore[k]||'').trim(); });
+    reflectSavedList.innerHTML = keys.length ? keys.map(function(k){
+      return '<div class="reflect-saved-item"><strong>'+escapeHtml(k)+'</strong><p>'+escapeHtml(reflectNotesStore[k])+'</p></div>';
+    }).join('') : '<div class="reflect-saved-item"><p>لا توجد إجابات محفوظة بعد.</p></div>';
+  }
+  toggleSavedReflectBtn.addEventListener('click', function(){
+    showingSavedReflect = !showingSavedReflect;
+    reflectSavedList.classList.toggle('open', showingSavedReflect);
+    reflectQBox.style.display = showingSavedReflect ? 'none' : '';
+    reflectNoteInput.style.display = showingSavedReflect ? 'none' : '';
+    toggleSavedReflectBtn.classList.toggle('on', showingSavedReflect);
+    if (showingSavedReflect) renderSavedReflections();
+  });
+  function openReflectModal(){ sfxPing(740,0.2); renderReflectQuestion(); reflectModal.classList.add('open'); }
+  function closeReflectModal(){ reflectModal.classList.remove('open'); }
+  document.getElementById('openReflectBtn').addEventListener('click', openReflectModal);
+  document.getElementById('closeReflectBtn').addEventListener('click', closeReflectModal);
+  reflectModal.addEventListener('click', function(e){ if (e.target === reflectModal) closeReflectModal(); });
+
+  document.querySelectorAll('.reflect-cat-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      activeReflectCat = btn.dataset.cat; reflectIndex = 0;
+      document.querySelectorAll('.reflect-cat-btn').forEach(function(b){ b.classList.toggle('on', b === btn); });
+      if (showingSavedReflect) { showingSavedReflect = false; reflectSavedList.classList.remove('open'); reflectQBox.style.display = ''; reflectNoteInput.style.display = ''; toggleSavedReflectBtn.classList.remove('on'); }
+      renderReflectQuestion();
+    });
+  });
+  function copyTextSafe(text, msg){
+    if (!text) { toast('لا يوجد نص للنسخ'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast(msg); }).catch(function(){ fallbackCopy(text, msg); });
+    } else fallbackCopy(text, msg);
+  }
+  function fallbackCopy(text, msg){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg); } catch(e){ toast('تعذر النسخ'); }
+    document.body.removeChild(ta);
+  }
+  document.getElementById('copyCurrentReflectBtn').addEventListener('click', function(){
+    var item = getFilteredQuestions()[reflectIndex], note = reflectNoteInput.value.trim();
+    copyTextSafe((item?item.q:'') + (note?'\n\nإجابتي:\n'+note:''), 'تم نسخ السؤال والإجابة');
+  });
+  document.getElementById('copyReflectBtn').addEventListener('click', function(){
+    var keys = Object.keys(reflectNotesStore).filter(function(k){ return (reflectNotesStore[k]||'').trim(); });
+    if (!keys.length) { toast('لا توجد إجابات محفوظة لنسخها'); return; }
+    copyTextSafe(keys.map(function(k){ return '• '+k+'\n'+reflectNotesStore[k].trim(); }).join('\n\n'), 'تم نسخ جميع إجاباتك');
+  });
+  document.getElementById('prevReflectBtn').addEventListener('click', function(){ var l = getFilteredQuestions(); reflectIndex = (reflectIndex-1+l.length)%l.length; renderReflectQuestion(); });
+  document.getElementById('nextReflectBtn').addEventListener('click', function(){ var l = getFilteredQuestions(); reflectIndex = (reflectIndex+1)%l.length; renderReflectQuestion(); });
+  document.getElementById('randomReflectBtn').addEventListener('click', function(){ var l = getFilteredQuestions(); if (l.length>1){ var n=reflectIndex; while(n===reflectIndex) n=Math.floor(Math.random()*l.length); reflectIndex=n; } renderReflectQuestion(); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      if (reflectModal.classList.contains('open')) closeReflectModal();
+      else if (document.body.classList.contains('zen-mode')) toggleZen(false);
+    } else if (e.code === 'Space' && document.body.classList.contains('zen-mode') && activeZenTool === 'focus') {
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag !== 'TEXTAREA' && tag !== 'INPUT' && tag !== 'BUTTON') { e.preventDefault(); toggleFocusTimer(); }
+    }
+  });
+
+  // Backgrounds & RAF Loop
+  var modes = ['nebula','ocean','cyber','emerald','dusk','cosmos'];
+  var modeNames = { nebula:'سديم الشفق — متحركة', ocean:'أعماق المحيط — متحركة', cyber:'موجات السايبر — متحركة', emerald:'الزمرد الملكي — ثابتة', dusk:'غروب الجبال — ثابتة', cosmos:'الكون — الأصلية' };
+  var bgMode = localStorage.getItem('lg_bg_pro'); if (modes.indexOf(bgMode)<0) bgMode = 'nebula';
+
+  var cCos = document.getElementById('bg-canvas'), xCos = cCos.getContext('2d');
+  function drawCosmos(){
+    var w = cCos.width = innerWidth, h = cCos.height = innerHeight;
+    xCos.clearRect(0,0,w,h); xCos.globalCompositeOperation = 'lighter';
+    [[140,124,255,0.3,0.28,0.55],[255,122,89,0.78,0.7,0.5],[79,216,255,0.6,0.18,0.45]].forEach(function(b){
+      var g = xCos.createRadialGradient(w*b[3],h*b[4],0,w*b[3],h*b[4],Math.max(w,h)*b[5]);
+      g.addColorStop(0,'rgba('+b[0]+','+b[1]+','+b[2]+',0.15)'); g.addColorStop(1,'rgba('+b[0]+','+b[1]+','+b[2]+',0)');
+      xCos.fillStyle=g; xCos.fillRect(0,0,w,h);
+    });
+    xCos.globalCompositeOperation='source-over';
+    for (var i=0;i<75;i++){ xCos.fillStyle='rgba(255,255,255,'+(0.2+Math.random()*0.5).toFixed(2)+')'; xCos.beginPath(); xCos.arc(Math.random()*w,Math.random()*h,Math.random()*1.2+0.3,0,6.283); xCos.fill(); }
+  }
+
+  var c1=document.getElementById('bgL1'), c2=document.getElementById('bgL2'), x1=c1.getContext('2d'), x2=c2.getContext('2d'), nW=0, nH=0, nStars=[];
+  function sizeNeb(){ nW=c1.width=c2.width=Math.max(1,Math.ceil(innerWidth*0.4)); nH=c1.height=c2.height=Math.max(1,Math.ceil(innerHeight*0.4)); nStars=[]; for (var i=0;i<85;i++) nStars.push([Math.random()*nW,Math.random()*nH,Math.random()*1.1+0.3,Math.random()*6.28,Math.random()*0.002+0.0008]); }
+  var ribs=[['80,255,190',.30,1,.9],['130,110,255',.42,1.3,.7],['255,100,190',.55,.8,1.2],['70,200,255',.24,.7,1.5]];
+  function drawNeb(t){
+    if (!nW||!nH) sizeNeb();
+    var gr=x1.createLinearGradient(0,0,0,nH); gr.addColorStop(0,'#02030a'); gr.addColorStop(0.55,'#08103a'); gr.addColorStop(1,'#1a0b33');
+    x1.globalCompositeOperation='source-over'; x1.fillStyle=gr; x1.fillRect(0,0,nW,nH); x1.globalCompositeOperation='lighter';
+    ribs.forEach(function(r,i){
+      var base=nH*r[1], gg=x1.createLinearGradient(0,base-nH*.3,0,base+nH*.28);
+      gg.addColorStop(0,'rgba('+r[0]+',0)'); gg.addColorStop(.5,'rgba('+r[0]+',.30)'); gg.addColorStop(1,'rgba('+r[0]+',0)');
+      x1.fillStyle=gg; x1.beginPath(); x1.moveTo(0,nH);
+      for (var px=0;px<=nW;px+=18) x1.lineTo(px, base+Math.sin(px*.011*r[2]+t*.0005*r[3]+i*1.7)*nH*.08);
+      x1.lineTo(nW,nH); x1.closePath(); x1.fill();
+    });
+    x2.clearRect(0,0,nW,nH);
+    nStars.forEach(function(s){ x2.globalAlpha=0.35+0.65*Math.abs(Math.sin(t*s[4]+s[3])); x2.fillStyle='#fff'; x2.beginPath(); x2.arc(s[0],s[1],s[2],0,6.283); x2.fill(); });
+    x2.globalAlpha=1;
+  }
+
+  var cOc=document.getElementById('bgOceanCanvas'), xOc=cOc.getContext('2d'), oW=0, oH=0, orbs=[];
+  function sizeOc(){ oW=cOc.width=Math.max(1,Math.ceil(innerWidth*0.5)); oH=cOc.height=Math.max(1,Math.ceil(innerHeight*0.5)); orbs=[]; for (var i=0;i<18;i++) orbs.push({x:Math.random()*oW,y:Math.random()*oH,r:18+Math.random()*58,s:0.15+Math.random()*0.3,a:Math.random()*6.28}); }
+  function drawOc(t){
+    if (!oW||!oH) sizeOc();
+    xOc.clearRect(0,0,oW,oH); xOc.globalCompositeOperation='lighter';
+    orbs.forEach(function(o){
+      o.y -= o.s; if (o.y < -o.r) o.y = oH+o.r;
+      var ox = o.x + Math.sin(t*0.0007+o.a)*16, g = xOc.createRadialGradient(ox,o.y,0,ox,o.y,o.r);
+      g.addColorStop(0,'rgba(94,234,212,0.18)'); g.addColorStop(1,'rgba(94,234,212,0)');
+      xOc.fillStyle=g; xOc.beginPath(); xOc.arc(ox,o.y,o.r,0,6.283); xOc.fill();
+    });
+    xOc.globalCompositeOperation='source-over';
+  }
+
+  var cCy=document.getElementById('bgCyberCanvas'), xCy=cCy.getContext('2d'), cyW=0, cyH=0;
+  function sizeCy(){ cyW=cCy.width=Math.max(1,Math.ceil(innerWidth*0.55)); cyH=cCy.height=Math.max(1,Math.ceil(innerHeight*0.55)); }
+  function drawCy(t){
+    if (!cyW||!cyH) sizeCy();
+    xCy.clearRect(0,0,cyW,cyH);
+    for (var l=0;l<4;l++){
+      xCy.beginPath(); xCy.strokeStyle = l%2===0 ? 'rgba(140,124,255,0.22)' : 'rgba(255,122,89,0.18)'; xCy.lineWidth = 2;
+      for (var x=0;x<=cyW;x+=16){
+        var y = cyH*0.52 + Math.sin(x*0.008+t*0.0008+l*0.9)*42 + Math.cos(x*0.004-t*0.0005+l)*20;
+        if (x===0) xCy.moveTo(x,y); else xCy.lineTo(x,y);
+      }
+      xCy.stroke();
+    }
+  }
+
+  function needsFrameLoop(){
+    if (document.hidden) return false;
+    if (bgMode==='nebula' || bgMode==='ocean' || bgMode==='cyber') return true;
+    if (document.body.classList.contains('zen-mode') && (activeZenTool==='pendulum' || activeZenTool==='stars')) return true;
+    return false;
+  }
+  var raf = 0, pendPhase = 0, lastFrameTime = performance.now();
+  function frameStep(now){
+    raf = 0; if (!needsFrameLoop()) return;
+    var dt = Math.min(64, now - lastFrameTime); lastFrameTime = now;
+    if (bgMode==='nebula') drawNeb(now);
+    else if (bgMode==='ocean') drawOc(now);
+    else if (bgMode==='cyber') drawCy(now);
+    if (document.body.classList.contains('zen-mode')) {
+      if (activeZenTool === 'pendulum') {
+        pendPhase += dt * 0.0021 * pendSpeed;
+        var s = Math.sin(pendPhase), sign = s >= 0 ? 1 : -1;
+        if (pendTickEnabled && sign !== lastPendSign) sfxTick();
+        lastPendSign = sign;
+        pendulumArm.style.transform = 'translateX(-50%) rotate(' + (s*26).toFixed(2) + 'deg)';
+      } else if (activeZenTool === 'stars') { drawStarfield(now); }
+    }
+    raf = requestAnimationFrame(frameStep);
+  }
+  function updateLoopState(){
+    if (needsFrameLoop()) { if (!raf) { lastFrameTime = performance.now(); raf = requestAnimationFrame(frameStep); } }
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  document.addEventListener('visibilitychange', updateLoopState);
+
+  function setBg(v, showToast){
+    bgMode = v; document.body.dataset.bg = v; localStorage.setItem('lg_bg_pro', v);
+    if (v==='nebula') sizeNeb(); else if (v==='ocean') sizeOc(); else if (v==='cyber') sizeCy(); else if (v==='cosmos') drawCosmos();
+    updateLoopState();
+    if (showToast) toast('🎨 '+modeNames[v]);
+  }
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      place();
+      if (bgMode==='nebula') sizeNeb(); else if (bgMode==='ocean') sizeOc(); else if (bgMode==='cyber') sizeCy(); else if (bgMode==='cosmos') drawCosmos();
+      if (document.body.classList.contains('zen-mode') && activeZenTool==='stars') resizeStarfield();
+    }, 100);
+  }, {passive:true});
+
+  function cycleBg(){ setBg(modes[(modes.indexOf(bgMode)+1)%modes.length], true); }
+  document.getElementById('bgBtn').addEventListener('click', cycleBg);
+  document.getElementById('zenBgBtn').addEventListener('click', cycleBg);
+
+  setBg(bgMode, false);
+  renderAll();
+  buildDots('statsTrack','statsDots');
+  syncPull();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && !window.AndroidBridge && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
